@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { type Formularstand, sammleFehler } from "@/lib/eingabe";
 import { aendereMitarbeiter, legeMitarbeiterAn } from "@/lib/mitarbeiter";
 import { mitarbeiterdaten } from "@/lib/mitarbeiter-eingabe";
+import { speichereStundensaetze, stundensatzdaten } from "@/lib/rechnungen";
 import { speichere } from "@/lib/speichern";
 
 /** Speichert das Mitarbeiterformular. Ohne Nummer entsteht eine neue Person. */
@@ -26,4 +27,19 @@ export async function speichereMitarbeiter(
 
   revalidatePath("/", "layout");
   redirect("/mitarbeiter");
+}
+
+export async function speichereSaetze(
+  _vorher: Formularstand,
+  formular: FormData,
+): Promise<Formularstand> {
+  const geprueft = stundensatzdaten.safeParse(Object.fromEntries(formular));
+  if (!geprueft.success) return { fehler: sammleFehler(geprueft) };
+
+  const ergebnis = await speichere("mitarbeiter", () =>
+    speichereStundensaetze(db, geprueft.data),
+  );
+  if (!ergebnis.ok) return ergebnis.stand;
+  revalidatePath("/", "layout");
+  return { fehler: {}, erfolg: "Stundensätze gespeichert" };
 }

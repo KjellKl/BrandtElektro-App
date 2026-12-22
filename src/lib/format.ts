@@ -62,3 +62,6 @@ export const formatAngebotNr = (nr: number) =>
 /** Zahl für ein Eingabefeld: ohne Tausenderpunkt, sonst ließe sie sich nicht wieder speichern. */
 export const alsZahleneingabe = (zahl: number) =>
   formatZahl(zahl).replaceAll(".", "");
+
+export const formatRechnungsNr = (nr: number) =>
+  `R-${String(nr).padStart(4, "0")}`;

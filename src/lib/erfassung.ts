@@ -80,8 +80,17 @@ export function erfasseMaterial(
   return db.$transaction(async (tx) => {
     const { auftragNr } = await holeEinsatz(tx, einsatzId, person);
     await bucheAb(tx, materialNr, menge);
+    const { einkaufspreis } = await tx.material.findUniqueOrThrow({
+      where: { materialNr },
+    });
     await tx.materialverbrauch.create({
-      data: { auftragNr, materialNr, menge, erfasstVon: person.mitarbeiterNr },
+      data: {
+        auftragNr,
+        materialNr,
+        menge,
+        einkaufspreis,
+        erfasstVon: person.mitarbeiterNr,
+      },
     });
   });
 }

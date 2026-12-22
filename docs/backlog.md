@@ -12,7 +12,7 @@ Grundlage ist `SPEC.md`. Jedes Feature ist ein Ablauf, den eine Person in der Ap
 | F-002 | Einsatz planen und sehen, wer wann wo ist | 1 | fertig | BR1; Mitarbeiter, Einsatz, Auftrag (R2) |
 | F-003 | Eigenen Einsatz als Monteur ansehen, Stunden und Material erfassen, Auftrag erledigen | 1 | fertig | Einsatz, Material, Materialverbrauch, Auftrag (R2, R3) |
 | F-004 | Angebot erstellen, beide Unterschriften festhalten und Arbeit freigeben | 1 | fertig | BR4; Angebot, Auftrag (R4) |
-| F-005 | Erledigten Auftrag abrechnen | 1 | offen | Rechengrundlage; Rechnung, Auftrag, Einsatz, Materialverbrauch (R5) |
+| F-005 | Erledigten Auftrag abrechnen | 1 | fertig | Rechengrundlage; Rechnung, Auftrag, Einsatz, Materialverbrauch (R5) |
 | F-006 | Notdienst abrechnen und Zuschlag im Einzelfall erlassen | 2 | offen | BR3 (W1); Einsatz, Rechnung |
 | F-007 | Materialrabatt für Firmenkunden prüfen und gewähren | 2 | offen | BR2; Kunde, Materialverbrauch, Rechnung |
 | F-008 | Offene Rechnungen verfolgen, mahnen und als bezahlt markieren | 2 | offen | BR5; Rechnung |
@@ -23,8 +23,6 @@ Grundlage ist `SPEC.md`. Jedes Feature ist ein Ablauf, den eine Person in der Ap
 
 ## Vor dem jeweiligen Feature zu klären
 
-- **F-005:** Höhe des Stundensatzes und ob er sich nach Qualifikation unterscheidet. Annahme in der SPEC.md: einstellbar.
-- **F-005:** Gilt der Einkaufspreis beim Verbauen oder beim Schreiben der Rechnung? Bisher speichert die App beim Verbrauch nur die Menge, wie in R3 vorgesehen.
 - **F-006:** Ende des Notdienstes am Morgen und Feiertage. Annahme in der SPEC.md: 18 bis 7 Uhr, Feiertage wie Wochenende.
 - **F-007:** Bezugsgröße der Grenze von 5.000 €. Annahme in der SPEC.md: Einkaufspreis.
 - **F-009:** Abrechnung einmal pro Jahr ist noch mit Markus zu bestätigen.

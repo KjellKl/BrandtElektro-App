@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DruckenKnopf } from "@/components/angebot";
+import { Druckblatt } from "@/components/druckblatt";
 import { findeAuftrag } from "@/lib/auftraege";
 import { db } from "@/lib/db";
 import {
@@ -40,28 +41,16 @@ export default async function AngebotSeite({
         </Link>
         <DruckenKnopf />
       </div>
-      <article className="max-w-3xl rounded-karte bg-white p-6 wrap-anywhere shadow-karte sm:p-14 print:max-w-none print:p-0 print:shadow-none">
-        <p className="font-titel text-lg font-semibold">Elektro Brandt & Söhne</p>
-        <div className="mt-12 flex flex-wrap justify-between gap-8">
-          <address className="max-w-xs not-italic">
-            {kunde.name}
-            <br />
-            {kunde.adresse}
-          </address>
-          <dl className="grid grid-cols-[auto_auto] gap-x-6 gap-y-1 tabular-nums">
-            <dt className="text-tinte-leise">Datum</dt>
-            <dd>{formatTag(new Date(heute(angebot.erstelltAm)))}</dd>
-            <dt className="text-tinte-leise">Kundennummer</dt>
-            <dd>{formatKundenNr(kunde.kundenNr)}</dd>
-            <dt className="text-tinte-leise">Auftrag</dt>
-            <dd>{formatAuftragNr(auftrag.auftragNr)}</dd>
-          </dl>
-        </div>
-        <h1 className="mt-14 text-3xl font-semibold tabular-nums">
-          Angebot {formatAngebotNr(angebot.angebotNr)}
-        </h1>
-        <h2 className="mt-8 text-lg font-semibold">{auftrag.auftragsart}</h2>
-        <p className="mt-1 whitespace-pre-line">{auftrag.beschreibung}</p>
+      <Druckblatt
+        empfaenger={kunde}
+        angaben={[
+          ["Datum", formatTag(new Date(heute(angebot.erstelltAm)))],
+          ["Kundennummer", formatKundenNr(kunde.kundenNr)],
+          ["Auftrag", formatAuftragNr(auftrag.auftragNr)],
+        ]}
+        titel={`Angebot ${formatAngebotNr(angebot.angebotNr)}`}
+        auftrag={auftrag}
+      >
         <p className="mt-10 flex justify-between gap-6 border-y border-tinte py-4 text-xl font-semibold tabular-nums">
           <span>Angebotsbetrag</span>
           <span>{formatEuro(angebot.betrag)}</span>
@@ -75,7 +64,7 @@ export default async function AngebotSeite({
             Datum, Unterschrift Elektro Brandt & Söhne
           </p>
         </div>
-      </article>
+      </Druckblatt>
     </>
   );
 }

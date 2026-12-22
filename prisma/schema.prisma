@@ -74,6 +74,7 @@ model Auftrag {
 
   einsaetze         Einsatz[]
   materialverbrauch Materialverbrauch[]
+  rechnung          Rechnung?
 
   @@index([kundenNr])
   @@index([status])
@@ -124,9 +125,11 @@ model Material {
 
 // R3: Material, das bei einem Auftrag verbaut wurde.
 model Materialverbrauch {
-  verbrauchId Int      @id @default(autoincrement()) @map("verbrauch_id")
-  menge       Float
-  erfasstAm   DateTime @default(now()) @map("erfasst_am")
+  verbrauchId   Int      @id @default(autoincrement()) @map("verbrauch_id")
+  menge         Float
+  erfasstAm     DateTime @default(now()) @map("erfasst_am")
+  // Preis je Einheit beim Erfassen, in Cent. Spätere Preisänderungen gelten nicht rückwirkend.
+  einkaufspreis Int
 
   auftragNr  Int         @map("auftrag_nr")
   auftrag    Auftrag     @relation(fields: [auftragNr], references: [auftragNr], onDelete: Restrict)
@@ -152,4 +155,50 @@ model Angebot {
   auftrag   Auftrag @relation(fields: [auftragNr], references: [auftragNr], onDelete: Restrict)
 
   @@map("angebot")
+}
+
+// Nicht in der SPEC.md als Entität, dort nur als Annahme „einstellbar, eventuell nach Qualifikation“.
+model Stundensatz {
+  qualifikation Qualifikation @id
+  betrag        Int // in Cent je Stunde
+
+  @@map("stundensatz")
+}
+
+// R5: höchstens eine Rechnung je Auftrag. rabatt_gewaehrt folgt mit F-007, status mit F-008.
+// Name, Adresse und Positionen sind Kopien, damit sich eine erstellte Rechnung nie mehr ändert.
+model Rechnung {
+  rechnungsNr    Int                 @id @default(autoincrement()) @map("rechnungs_nr")
+  rechnungsdatum DateTime
+  faelligAm      DateTime            @map("faellig_am")
+  betrag         Int // in Cent, Summe der Positionen
+  kundenname     String
+  kundenadresse  String
+  positionen     Rechnungsposition[]
+
+  auftragNr Int     @unique @map("auftrag_nr")
+  auftrag   Auftrag @relation(fields: [auftragNr], references: [auftragNr], onDelete: Restrict)
+
+  @@map("rechnung")
+}
+
+enum Positionsart {
+  Arbeit
+  Material
+}
+
+model Rechnungsposition {
+  positionId  Int          @id @default(autoincrement()) @map("position_id")
+  art         Positionsart
+  bezeichnung String
+  menge       Float
+  einheit     String
+  einzelpreis Int? // Stundensatz in Cent, beim Material leer
+  betrag      Int // in Cent
+
+  rechnungsNr Int      @map("rechnungs_nr")
+  rechnung    Rechnung @relation(fields: [rechnungsNr], references: [rechnungsNr], onDelete: Restrict)
+
+  @@index([rechnungsNr])
+  @@map("rechnungsposition")
 }

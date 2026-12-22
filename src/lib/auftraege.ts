@@ -32,6 +32,12 @@ export function aendereAuftrag(
 ) {
   return db.$transaction(async (tx) => {
     const vorher = await tx.auftrag.findUniqueOrThrow({ where: { auftragNr } });
+    if (vorher.status === "abgerechnet") {
+      throw new Regelverstoss(
+        "beschreibung",
+        "Der Auftrag ist schon abgerechnet und lässt sich nicht mehr ändern.",
+      );
+    }
     if (
       auftrag.geschaetzteKosten === null &&
       vorher.geschaetzteKosten !== null &&
@@ -63,7 +69,7 @@ export function aendereAuftrag(
 export function findeAuftrag(db: Datenbank, auftragNr: number) {
   return db.auftrag.findUnique({
     where: { auftragNr },
-    include: { kunde: true, angebot: true },
+    include: { kunde: true, angebot: true, rechnung: true },
   });
 }
 

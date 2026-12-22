@@ -6,6 +6,7 @@ import { Angebotsbereich } from "@/components/angebotsbereich";
 import { Angabe, Faelligkeit, StatusBadge } from "@/components/anzeige";
 import { Einsatzliste } from "@/components/einsatzliste";
 import { WiederOeffnenKnopf } from "@/components/erfassung";
+import { Rechnungsbereich } from "@/components/rechnung";
 import { istAngebotOffen, pruefeFreigabe } from "@/lib/angebotsregel";
 import { findeAuftrag } from "@/lib/auftraege";
 import { db } from "@/lib/db";
@@ -68,13 +69,15 @@ export default async function AuftragSeite({
           <StatusBadge status={auftrag.status} />
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link
-            href={`/auftraege/${auftrag.auftragNr}/bearbeiten`}
-            className="knopf knopf-neben"
-          >
-            <Pencil aria-hidden className="size-4" />
-            Bearbeiten
-          </Link>
+          {auftrag.status !== "abgerechnet" && (
+            <Link
+              href={`/auftraege/${auftrag.auftragNr}/bearbeiten`}
+              className="knopf knopf-neben"
+            >
+              <Pencil aria-hidden className="size-4" />
+              Bearbeiten
+            </Link>
+          )}
           {auftrag.status === "erledigt" && darf(person.rolle, "planen") && (
             <WiederOeffnenKnopf auftragNr={auftrag.auftragNr} />
           )}
@@ -145,6 +148,7 @@ export default async function AuftragSeite({
       </div>
 
       <Angebotsbereich auftrag={auftrag} rolle={person.rolle} />
+      <Rechnungsbereich auftrag={auftrag} rolle={person.rolle} />
 
       {einsaetze.length > 0 && (
         <section className="mt-10">

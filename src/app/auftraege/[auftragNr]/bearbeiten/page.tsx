@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Auftragsformular } from "@/components/auftragsformular";
 import { istAngebotOffen } from "@/lib/angebotsregel";
 import { findeAuftrag } from "@/lib/auftraege";
@@ -23,6 +23,7 @@ export default async function AuftragBearbeitenSeite({
   const nummer = leseNummer((await params).auftragNr);
   const auftrag = nummer && (await findeAuftrag(db, nummer));
   if (!auftrag) notFound();
+  if (auftrag.status === "abgerechnet") redirect(`/auftraege/${nummer}`);
   const { auftragNr, auftragsart, beschreibung, faelligAm, angebot } = auftrag;
   const kunden = await kundenZurAuswahl(db);
 

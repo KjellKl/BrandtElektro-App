@@ -4,7 +4,7 @@ import { Faelligkeit } from "./anzeige";
 
 type Auftrag = Omit<
   NonNullable<Awaited<ReturnType<typeof findeAuftrag>>>,
-  "angebot"
+  "angebot" | "rechnung"
 >;
 
 /** Kurzfassung des Auftrags beim Planen. */

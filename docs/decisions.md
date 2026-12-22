@@ -32,3 +32,12 @@
 | 2026-12-22 | **Unterschriften verfallen**, wenn sich Betrag, Kunde, Auftragsart oder Beschreibung ändern. Zurücknehmen geht nur, solange nichts erfasst ist. | Die Unterschrift gilt für das, was auf dem Papier stand. |
 | 2026-12-22 | **Der Kunde unterschreibt auf Papier, das Büro hakt es ab.** Für den Inhaber unterschreibt nur die Rolle Inhaber. | Rollen und Rechte in der SPEC.md. |
 | 2026-12-22 | **Der Ausdruck enthält weder Steuerhinweis noch Firmenanschrift.** | Beides fehlt in der SPEC.md und muss vor dem echten Einsatz ergänzt werden. |
+| 2026-12-22 | **F-005: Je Qualifikation ein Stundensatz**, den nur der Inhaber einträgt. Ohne die nötigen Sätze lässt sich nichts abrechnen. | Die SPEC.md nennt keinen Betrag, nur „einstellbar, eventuell getrennt nach Qualifikation“. |
+| 2026-12-22 | **Material kostet, was es beim Erfassen gekostet hat.** Der Preis steht dafür beim Materialverbrauch, zusätzlich zur SPEC.md. Vorher erfasstes Material bekam den Preis vom Tag der Umstellung. | Spätere Preisänderungen sollen schon geleistete Arbeit nicht verändern. |
+| 2026-12-22 | **Rechnungen erstellen Büro und Inhaber**, die Planung sieht sie nur. | Rollen und Rechte in der SPEC.md. |
+| 2026-12-22 | **Eine erstellte Rechnung ändert sich nie mehr.** Kundendaten und Positionen sind Kopien, der Auftrag ist danach gesperrt. Eine Stornierung gibt es nicht. | Was der Kunde bekommen hat, muss nachvollziehbar bleiben. |
+| 2026-12-22 | **Jede Position ist auf ganze Cent gerundet**, der Betrag ist ihre Summe. | So lässt sich die Rechnung auf dem Papier nachrechnen. |
+| 2026-12-22 | **Der Kunde sieht beim Material nur Menge und Endpreis**, nicht Einkaufspreis und Aufschlag. | Annahme, die SPEC.md sagt dazu nichts. |
+| 2026-12-22 | **Die Vorschau warnt, sperrt aber nicht**, wenn die Rechnung über dem Angebot liegt oder Notdienstzuschlag (F-006) oder Rabatt (F-007) noch fehlen. | Beides folgt in Phase 2. |
+| 2026-12-22 | **Status und Rabatt der Rechnung fehlen noch im Datenmodell.** | Sie kommen mit F-008 und F-007, die sie brauchen. |
+| 2026-12-22 | **Die Rechnung enthält keine Firmenanschrift, Steuernummer, Mehrwertsteuer oder Bankverbindung.** | Nichts davon steht in der SPEC.md. Vor dem echten Einsatz ergänzen. |

@@ -1,9 +1,11 @@
 import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Stundensatzformular } from "@/components/stundensatzformular";
 import { rollenname } from "@/lib/auswahl";
 import { db } from "@/lib/db";
 import { ladeMitarbeiter } from "@/lib/mitarbeiter";
+import { ladeStundensaetze } from "@/lib/rechnungen";
 import { verlangeAnmeldung } from "@/lib/sitzung";
 
 export const metadata: Metadata = { title: "Mitarbeiter" };
@@ -55,6 +57,10 @@ export default async function MitarbeiterSeite() {
           </tbody>
         </table>
       </div>
+      <section id="stundensaetze" className="mt-12">
+        <h2 className="mb-4 text-2xl font-semibold">Stundensätze</h2>
+        <Stundensatzformular saetze={await ladeStundensaetze(db)} />
+      </section>
     </>
   );
 }

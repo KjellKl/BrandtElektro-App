@@ -97,7 +97,7 @@ async function legeKundenAn() {
           auftragsart: "Installation",
           beschreibung: "Wallbox in der Garage anschließen, Zuleitung prüfen.",
           geschaetzteKosten: 240000,
-            eingegangenAm: tagVor(1),
+          eingegangenAm: tagVor(1),
         },
       },
     },
