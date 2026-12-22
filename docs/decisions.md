@@ -61,3 +61,8 @@
 | 2026-12-22 | **Zusätzliche Felder, die nicht in der SPEC.md stehen:** Enddatum und `abrechnung_ab` am Vertrag, `vertragsjahr` an der Rechnung. | Verträge können enden, und schon auf Papier abgerechnete Jahre dürfen nicht doppelt berechnet werden. |
 | 2026-12-22 | **Ein begonnenes Vertragsjahr wird voll berechnet.** Verträge lassen sich beenden, aber nicht löschen. | Die SPEC.md nennt keine anteilige Berechnung, und die Rechnungen brauchen ihren Vertrag. |
 | 2026-12-22 | **Der Beginn steht nach der ersten Rechnung fest**, und ein Kunde mit Vertrag bleibt Firmenkunde. | Sonst passen Rechnungen und Vertragsjahre nicht mehr zusammen, und R7 wäre verletzt. |
+| 2026-12-22 | **F-010: Die App erinnert 28 Tage vor einer Prüfung** auf der Seite „Aufträge“, bis es einen Prüfauftrag gibt. | Die SPEC.md verlangt mindestens 14 Tage. So bleibt mehr Zeit, einen Termin zu finden. |
+| 2026-12-22 | **Ohne bekannte letzte Prüfung ist die erste zum Vertragsbeginn fällig.** | So wird keine übersehen. |
+| 2026-12-22 | **Die letzte Prüfung wird aus den erledigten Prüfaufträgen berechnet**, es zählt der letzte Einsatztag. Die Felder am Vertrag gelten nur für Prüfungen ohne Auftrag in der App. | Wird ein Auftrag wieder geöffnet, stimmt das Datum von selbst. |
+| 2026-12-22 | **Prüfaufträge brauchen kein Angebot und bekommen keine Rechnung.** Kunde, Auftragsart und Kosten stehen fest. | Sie sind mit der Jahrespauschale bezahlt (R5). |
+| 2026-12-22 | **Zusätzliche Felder am Auftrag, die nicht in der SPEC.md stehen:** `prueft_notlicht` und `prueft_stromkasten`. Jeder Vertrag umfasst beide Prüfungen. | Ein Auftrag kann eine oder beide Prüfungen abdecken. |

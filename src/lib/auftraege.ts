@@ -4,6 +4,7 @@ import type { Auftragsart, Status } from "./auswahl";
 import type { Datenbank } from "./db";
 import { Regelverstoss } from "./eingabe";
 import { formatAuftragNr, formatKundenNr } from "./format";
+import { istPruefauftrag } from "./pruefregel";
 import { passtZurSuche } from "./suche";
 
 function kundeVerknuepfen(kunde: AuftragEingabe["kunde"]) {
@@ -39,6 +40,7 @@ export function aendereAuftrag(
       );
     }
     if (
+      !istPruefauftrag(vorher) &&
       auftrag.geschaetzteKosten === null &&
       vorher.geschaetzteKosten !== null &&
       vorher.status !== "offen"
@@ -48,9 +50,25 @@ export function aendereAuftrag(
         "Der Auftrag ist schon eingeplant und braucht deshalb eine Schätzung.",
       );
     }
+    if (
+      vorher.vertragNr !== null &&
+      (kunde.kundeModus === "neu" || kunde.kundenNr !== vorher.kundenNr)
+    ) {
+      throw new Regelverstoss(
+        "kundenNr",
+        "Der Auftrag gehört zu einem Wartungsvertrag, der Kunde steht deshalb fest.",
+      );
+    }
+    // Umfang und Kosten eines Prüfauftrags gibt der Vertrag vor.
+    const festes = istPruefauftrag(vorher)
+      ? {
+          auftragsart: vorher.auftragsart,
+          geschaetzteKosten: vorher.geschaetzteKosten,
+        }
+      : {};
     const nachher = await tx.auftrag.update({
       where: { auftragNr },
-      data: { ...auftrag, kunde: kundeVerknuepfen(kunde) },
+      data: { ...auftrag, ...festes, kunde: kundeVerknuepfen(kunde) },
     });
     const inhaltNeu =
       nachher.kundenNr !== vorher.kundenNr ||

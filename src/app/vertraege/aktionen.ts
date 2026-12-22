@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { type Formularstand, sammleFehler } from "@/lib/eingabe";
+import { legePruefauftragAn, pruefauftragsdaten } from "@/lib/pruefungen";
 import { speichere } from "@/lib/speichern";
 import {
   aendereVertrag,
@@ -42,4 +43,20 @@ export async function berechnePauschale(
   if (!ergebnis.ok) return ergebnis.stand;
   revalidatePath("/", "layout");
   redirect(`/rechnungen/${ergebnis.wert.rechnungsNr}`);
+}
+
+export async function speicherePruefauftrag(
+  vertragNr: number,
+  _vorher: Formularstand,
+  formular: FormData,
+): Promise<Formularstand> {
+  const geprueft = pruefauftragsdaten.safeParse(Object.fromEntries(formular));
+  if (!geprueft.success) return { fehler: sammleFehler(geprueft) };
+
+  const ergebnis = await speichere("auftraege", () =>
+    legePruefauftragAn(db, vertragNr, geprueft.data),
+  );
+  if (!ergebnis.ok) return ergebnis.stand;
+  revalidatePath("/", "layout");
+  redirect(`/auftraege/${ergebnis.wert.auftragNr}?gespeichert=1`);
 }

@@ -3,10 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Hinweis } from "@/components/anzeige";
 import { Auftragstabelle } from "@/components/auftragstabelle";
+import { FaelligePruefungen } from "@/components/faellige-pruefungen";
 import { Filterleiste } from "@/components/filterleiste";
 import { sucheAuftraege } from "@/lib/auftraege";
 import { AUFTRAGSARTEN, STATUSWERTE, ausListe } from "@/lib/auswahl";
 import { db } from "@/lib/db";
+import { faelligePruefungen } from "@/lib/pruefungen";
 import { verlangeAnmeldung } from "@/lib/sitzung";
 
 export const metadata: Metadata = { title: "Aufträge" };
@@ -20,7 +22,10 @@ export default async function AuftraegeSeite({
   const status = ausListe(STATUSWERTE, parameter.status);
   const auftragsart = ausListe(AUFTRAGSARTEN, parameter.auftragsart);
   const gefiltert = Boolean(suche.trim() || status || auftragsart);
-  const auftraege = await sucheAuftraege(db, { suche, status, auftragsart });
+  const [auftraege, pruefungen] = await Promise.all([
+    sucheAuftraege(db, { suche, status, auftragsart }),
+    gefiltert ? [] : faelligePruefungen(db),
+  ]);
 
   return (
     <>
@@ -31,6 +36,8 @@ export default async function AuftraegeSeite({
           Neuer Auftrag
         </Link>
       </div>
+
+      <FaelligePruefungen vertraege={pruefungen} />
 
       {(gefiltert || auftraege.length > 0) && (
         <Filterleiste

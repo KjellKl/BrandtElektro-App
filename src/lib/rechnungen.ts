@@ -5,6 +5,7 @@ import type { Datenbank } from "./db";
 import { eurobetrag, Regelverstoss } from "./eingabe";
 import { formatAuftragNr, formatVertragNr } from "./format";
 import { nachAnfahrten } from "./notdienst";
+import { istPruefauftrag } from "./pruefregel";
 import {
   berechneRabatt,
   berechneRechnung,
@@ -78,6 +79,12 @@ export function erstelleRechnung(
 ) {
   return db.$transaction(async (tx) => {
     const auftrag = await ladeLeistung(tx, auftragNr);
+    if (istPruefauftrag(auftrag)) {
+      throw new Regelverstoss(
+        "rechnung",
+        "Prüfaufträge sind durch die Jahrespauschale bezahlt und bekommen keine eigene Rechnung.",
+      );
+    }
     if (auftrag.status !== "erledigt") {
       throw new Regelverstoss(
         "rechnung",

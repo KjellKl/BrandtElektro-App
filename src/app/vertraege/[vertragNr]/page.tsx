@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Angabe } from "@/components/anzeige";
+import { Pruefbereich } from "@/components/pruefbereich";
 import { VertragsstandBadge } from "@/components/vertragsbereich";
 import { RechnungsstatusBadge } from "@/components/zahlungsbereich";
 import { Zurueck } from "@/components/zurueck";
@@ -34,8 +35,6 @@ export default async function VertragSeite({
   const naechste = naechsteAbrechnung(vertrag, abgerechneteJahre(vertrag), heute);
   const faellig = naechste !== null && naechste <= heute;
   const erlaubt = darf(person.rolle, "abrechnen");
-  const pruefung = (datum: Date | null) =>
-    datum ? formatTag(datum) : <span className="text-tinte-leise">nicht eingetragen</span>;
 
   return (
     <>
@@ -65,13 +64,9 @@ export default async function VertragSeite({
         <Angabe name="Ende">
           {ende ? formatTag(ende) : <span className="text-tinte-leise">unbefristet</span>}
         </Angabe>
-        <Angabe name="Letzte Prüfung Notlicht">
-          {pruefung(vertrag.letztePruefungNotlicht)}
-        </Angabe>
-        <Angabe name="Letzte Prüfung Stromkasten">
-          {pruefung(vertrag.letztePruefungStromkasten)}
-        </Angabe>
       </dl>
+
+      <Pruefbereich vertrag={vertrag} />
 
       <h2 className="mb-4 text-2xl font-semibold">Rechnungen</h2>
       <div className="karte">

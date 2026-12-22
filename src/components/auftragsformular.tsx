@@ -20,6 +20,10 @@ import { Suchauswahl } from "./suchauswahl";
 
 type Vorgaben = {
   auftragNr: number | null;
+  /** Bei Aufträgen aus einem Wartungsvertrag steht der Kunde fest. */
+  vertragNr?: number | null;
+  /** Auftragsart und Kosten gibt dann der Vertrag vor. */
+  pruefauftrag?: boolean;
   kunde?: KundeZurAuswahl;
   auftragsart?: Auftragsart;
   beschreibung?: string;
@@ -79,9 +83,11 @@ export function Auftragsformular({
                 {formatKundenNr(kunde.kundenNr)}, {kunde.kundentyp}
               </p>
             </div>
-            <button type="button" onClick={() => setKunde(undefined)} className="knopf knopf-neben">
-              Anderen Kunden wählen
-            </button>
+            {!vorgaben.vertragNr && (
+              <button type="button" onClick={() => setKunde(undefined)} className="knopf knopf-neben">
+                Anderen Kunden wählen
+              </button>
+            )}
           </div>
         ) : (
           <Suchauswahl
@@ -105,13 +111,20 @@ export function Auftragsformular({
 
       <section className="karte space-y-5 p-5 sm:p-8">
         <h2 className="text-2xl font-semibold">Auftrag</h2>
-        <Auswahlknoepfe
-          feld="auftragsart"
-          label="Auftragsart"
-          werte={AUFTRAGSARTEN}
-          gewaehlt={vorgaben.auftragsart}
-          fehler={fehler}
-        />
+        {vorgaben.pruefauftrag ? (
+          <p className="text-tinte-leise">
+            <input type="hidden" name="auftragsart" value={vorgaben.auftragsart} />
+            Prüfung aus dem Wartungsvertrag, durch die Jahrespauschale bezahlt.
+          </p>
+        ) : (
+          <Auswahlknoepfe
+            feld="auftragsart"
+            label="Auftragsart"
+            werte={AUFTRAGSARTEN}
+            gewaehlt={vorgaben.auftragsart}
+            fehler={fehler}
+          />
+        )}
         <div>
           <label htmlFor="beschreibung" className="label">
             Beschreibung <Pflicht />
@@ -150,14 +163,16 @@ export function Auftragsformular({
             defaultValue={vorgaben.faelligAm}
             fehler={fehler}
           />
-          <Textfeld
-            feld="geschaetzteKosten"
-            label="Geschätzte Kosten in €"
-            inputMode="decimal"
-            placeholder="vor dem Einplanen nötig"
-            defaultValue={vorgaben.geschaetzteKosten}
-            fehler={fehler}
-          />
+          {!vorgaben.pruefauftrag && (
+            <Textfeld
+              feld="geschaetzteKosten"
+              label="Geschätzte Kosten in €"
+              inputMode="decimal"
+              placeholder="vor dem Einplanen nötig"
+              defaultValue={vorgaben.geschaetzteKosten}
+              fehler={fehler}
+            />
+          )}
         </div>
       </section>
 

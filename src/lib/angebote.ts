@@ -3,6 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { istAngebotOffen } from "./angebotsregel";
 import type { Datenbank } from "./db";
 import { eurobetrag, Regelverstoss } from "./eingabe";
+import { istPruefauftrag } from "./pruefregel";
 
 const BETRAG = "Bitte einen Betrag angeben, z. B. 1850 oder 1850,50.";
 
@@ -14,7 +15,14 @@ export const UNTERZEICHNER = ["kunde", "inhaber"] as const;
 export type Unterzeichner = (typeof UNTERZEICHNER)[number];
 
 async function pruefeOffen(tx: Prisma.TransactionClient, auftragNr: number) {
-  const { status } = await tx.auftrag.findUniqueOrThrow({ where: { auftragNr } });
+  const auftrag = await tx.auftrag.findUniqueOrThrow({ where: { auftragNr } });
+  const { status } = auftrag;
+  if (istPruefauftrag(auftrag)) {
+    throw new Regelverstoss(
+      "betrag",
+      "Prüfaufträge sind durch die Jahrespauschale bezahlt und brauchen kein Angebot.",
+    );
+  }
   if (!istAngebotOffen(status)) {
     throw new Regelverstoss(
       "betrag",

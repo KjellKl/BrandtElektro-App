@@ -84,6 +84,11 @@ export function Vertragsformular({
         <h2 aria-hidden className="mb-5 text-xl font-semibold">
           Letzte Prüfungen
         </h2>
+        <p className="mb-5 max-w-prose text-sm text-tinte-leise">
+          Nur für Prüfungen ohne Auftrag in der App. Erledigte Prüfaufträge zählen
+          von selbst. Bleibt ein Feld leer, ist die erste Prüfung zum
+          Vertragsbeginn fällig.
+        </p>
         <div className="grid gap-5 sm:grid-cols-2">
           <Textfeld
             feld="letztePruefungNotlicht"

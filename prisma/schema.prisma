@@ -76,11 +76,19 @@ model Auftrag {
   kundenNr Int   @map("kunden_nr")
   kunde    Kunde @relation(fields: [kundenNr], references: [kundenNr], onDelete: Restrict)
 
+  // R8: Aufträge aus einem Wartungsvertrag. Prüfaufträge merken sich, was geprüft wird,
+  // und bekommen weder Rechnung noch Angebot.
+  vertragNr         Int?             @map("vertrag_nr")
+  vertrag           Wartungsvertrag? @relation(fields: [vertragNr], references: [vertragNr], onDelete: Restrict)
+  prueftNotlicht    Boolean          @default(false) @map("prueft_notlicht")
+  prueftStromkasten Boolean          @default(false) @map("prueft_stromkasten")
+
   einsaetze         Einsatz[]
   materialverbrauch Materialverbrauch[]
   rechnung          Rechnung?
 
   @@index([kundenNr])
+  @@index([vertragNr])
   @@index([status])
   @@map("auftrag")
 }
@@ -180,12 +188,14 @@ model Wartungsvertrag {
   // Erster Tag des ersten Vertragsjahrs, das die App abrechnet. Frühere sind schon bezahlt.
   abrechnungAb    DateTime  @map("abrechnung_ab")
 
+  // Nur Prüfungen vor der App. Erledigte Prüfaufträge zählen zusätzlich, siehe pruefregel.ts.
   letztePruefungNotlicht    DateTime? @map("letzte_pruefung_notlicht")
   letztePruefungStromkasten DateTime? @map("letzte_pruefung_stromkasten")
 
   kundenNr   Int        @map("kunden_nr")
   kunde      Kunde      @relation(fields: [kundenNr], references: [kundenNr], onDelete: Restrict)
   rechnungen Rechnung[]
+  auftraege  Auftrag[]
 
   @@index([kundenNr])
   @@map("wartungsvertrag")

@@ -12,6 +12,7 @@ import {
   tagAlsText,
 } from "@/lib/format";
 import { kundenZurAuswahl } from "@/lib/kunden";
+import { istPruefauftrag } from "@/lib/pruefregel";
 import { verlangeAnmeldung } from "@/lib/sitzung";
 
 export const metadata: Metadata = { title: "Auftrag bearbeiten" };
@@ -38,6 +39,8 @@ export default async function AuftragBearbeitenSeite({
         abbrechen={`/auftraege/${auftragNr}`}
         vorgaben={{
           auftragNr,
+          vertragNr: auftrag.vertragNr,
+          pruefauftrag: istPruefauftrag(auftrag),
           auftragsart,
           beschreibung,
           kunde: kunden.find((kunde) => kunde.kundenNr === auftrag.kundenNr),

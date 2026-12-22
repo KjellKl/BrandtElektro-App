@@ -12,26 +12,24 @@ export type Vertragszeit = {
 };
 
 /**
- * Erster Tag des Vertragsjahrs, 0 ist das erste. Gerechnet wird immer vom Beginn aus:
+ * Derselbe Tag einige Jahre später. Vertragsjahre werden immer vom Beginn aus gerechnet:
  * Der 29. Februar wird so in normalen Jahren zum 1. März und im Schaltjahr wieder zum 29.
  */
-const jahresbeginn = (beginn: Date, jahr: number) =>
-  new Date(
-    Date.UTC(beginn.getUTCFullYear() + jahr, beginn.getUTCMonth(), beginn.getUTCDate()),
-  );
+export const plusJahre = (tag: Date, jahre: number) =>
+  new Date(Date.UTC(tag.getUTCFullYear() + jahre, tag.getUTCMonth(), tag.getUTCDate()));
 
 /** Alle Vertragsjahre, die bis zu diesem Tag begonnen haben. */
 function begonneneJahre({ beginn, ende }: Pick<Vertragszeit, "beginn" | "ende">, bis: Date) {
   const jahre: Date[] = [];
   for (let jahr = 0; ; jahr++) {
-    const start = jahresbeginn(beginn, jahr);
+    const start = plusJahre(beginn, jahr);
     if (start > bis || (ende && start >= ende)) return jahre;
     jahre.push(start);
   }
 }
 
 const folgejahr = (beginn: Date, jahr: Date) =>
-  jahresbeginn(beginn, jahr.getUTCFullYear() - beginn.getUTCFullYear() + 1);
+  plusJahre(beginn, jahr.getUTCFullYear() - beginn.getUTCFullYear() + 1);
 
 export const letzterTag = (beginn: Date, jahr: Date) =>
   plusTage(folgejahr(beginn, jahr), -1);

@@ -3,6 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { Datenbank } from "./db";
 import { eurobetrag, Regelverstoss, tag } from "./eingabe";
 import { formatTag } from "./format";
+import { MIT_PRUEFAUFTRAEGEN } from "./pruefungen";
 import { heutigerTag, rechnungstage } from "./rechnungstage";
 import type { Position } from "./rechnungsregel";
 import { ersteAbrechnung, letzterTag, offeneJahre } from "./vertragsregel";
@@ -129,7 +130,11 @@ export function aendereVertrag(
 export function findeVertrag(db: Datenbank | Prisma.TransactionClient, vertragNr: number) {
   return db.wartungsvertrag.findUnique({
     where: { vertragNr },
-    include: { kunde: true, rechnungen: { orderBy: { vertragsjahr: "desc" } } },
+    include: {
+      kunde: true,
+      rechnungen: { orderBy: { vertragsjahr: "desc" } },
+      ...MIT_PRUEFAUFTRAEGEN,
+    },
   });
 }
 

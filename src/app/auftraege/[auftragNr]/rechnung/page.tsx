@@ -19,6 +19,7 @@ import {
   leseNummer,
 } from "@/lib/format";
 import { nachAnfahrten } from "@/lib/notdienst";
+import { istPruefauftrag } from "@/lib/pruefregel";
 import {
   ladeLeistung,
   ladeStundensaetze,
@@ -40,6 +41,15 @@ export default async function VorschauSeite({
   const { auftragNr } = auftrag;
   if (auftrag.rechnung) redirect(`/rechnungen/${auftrag.rechnung.rechnungsNr}`);
   const zurueck = <Zurueck href={`/auftraege/${auftragNr}`} text="Zum Auftrag" />;
+
+  if (istPruefauftrag(auftrag)) {
+    return (
+      <Hinweis Icon={CircleAlert} titel="Keine eigene Rechnung">
+        <p>Der Prüfauftrag ist durch die Jahrespauschale bezahlt.</p>
+        {zurueck}
+      </Hinweis>
+    );
+  }
 
   if (!darf(person.rolle, "abrechnen") || auftrag.status !== "erledigt") {
     return (

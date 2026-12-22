@@ -18,10 +18,12 @@ import {
   formatKundenNr,
   formatMoment,
   formatTag,
+  formatVertragNr,
   formatZahl,
   formatZeitpunkt,
   leseNummer,
 } from "@/lib/format";
+import { istPruefauftrag } from "@/lib/pruefregel";
 import { ladeLeistung } from "@/lib/rechnungen";
 import { berechneRabatt } from "@/lib/rechnungsregel";
 import { darf } from "@/lib/rechte";
@@ -47,7 +49,9 @@ export default async function AuftragSeite({
   const einsaetze = nachTeams(
     await ladeEinsaetze(db, { auftragNr: auftrag.auftragNr }),
   );
+  const pruefauftrag = istPruefauftrag(auftrag);
   const rabattOffen =
+    !pruefauftrag &&
     auftrag.status === "erledigt" &&
     berechneRabatt(await ladeLeistung(db, auftrag.auftragNr))?.entscheidung === null;
   const planbar =
@@ -119,7 +123,9 @@ export default async function AuftragSeite({
               )}
             </Angabe>
             <Angabe name="Geschätzte Kosten">
-              {auftrag.geschaetzteKosten === null ? (
+              {pruefauftrag ? (
+                "in der Pauschale enthalten"
+              ) : auftrag.geschaetzteKosten === null ? (
                 <span className="text-tinte-leise">noch offen</span>
               ) : (
                 formatEuro(auftrag.geschaetzteKosten)
@@ -149,15 +155,38 @@ export default async function AuftragSeite({
             {formatKundenNr(kunde.kundenNr)}, {kunde.kundentyp}
             {kunde.stammkunde && ", Stammkunde"}
           </p>
+          {auftrag.vertragNr && (
+            <p className="mt-3">
+              Wartungsvertrag{" "}
+              <Link
+                href={`/vertraege/${auftrag.vertragNr}`}
+                className="textlink tabular-nums"
+              >
+                {formatVertragNr(auftrag.vertragNr)}
+              </Link>
+            </p>
+          )}
         </section>
       </div>
 
-      <Angebotsbereich auftrag={auftrag} rolle={person.rolle} />
-      <Rechnungsbereich
-        auftrag={auftrag}
-        rabattOffen={rabattOffen}
-        rolle={person.rolle}
-      />
+      {pruefauftrag ? (
+        <section className="mt-10">
+          <h2 className="mb-4 text-2xl font-semibold">Rechnung</h2>
+          <p className="karte px-5 py-4 text-tinte-leise">
+            Durch die Jahrespauschale bezahlt. Der Auftrag bekommt keine eigene
+            Rechnung.
+          </p>
+        </section>
+      ) : (
+        <>
+          <Angebotsbereich auftrag={auftrag} rolle={person.rolle} />
+          <Rechnungsbereich
+            auftrag={auftrag}
+            rabattOffen={rabattOffen}
+            rolle={person.rolle}
+          />
+        </>
+      )}
 
       {einsaetze.length > 0 && (
         <section className="mt-10">
