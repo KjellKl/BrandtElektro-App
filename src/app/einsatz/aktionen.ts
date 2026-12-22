@@ -13,6 +13,8 @@ import {
   type Person,
 } from "@/lib/erfassung";
 import { mengendaten, verbrauchsdaten } from "@/lib/material-eingabe";
+import * as protokolle from "@/lib/protokoll";
+import { defektdaten, protokolldaten } from "@/lib/protokoll";
 import { speichere, speichereAls } from "@/lib/speichern";
 
 // Diese Aktionen bleiben auf der Seite und melden den Erfolg im Formular.
@@ -83,4 +85,32 @@ export async function oeffneWieder(auftragNr: number): Promise<Formularstand> {
   if (!ergebnis.ok) return ergebnis.stand;
   revalidatePath("/", "layout");
   return { fehler: {}, erfolg: "Auftrag wieder geöffnet" };
+}
+
+export async function speichereProtokoll(
+  einsatzId: number,
+  bisher: string,
+  _vorher: Formularstand,
+  formular: FormData,
+) {
+  const geprueft = protokolldaten.safeParse(Object.fromEntries(formular));
+  if (!geprueft.success) return { fehler: sammleFehler(geprueft) };
+  return erfasse("Protokoll gespeichert", (person) =>
+    protokolle.speichereProtokoll(db, einsatzId, person, {
+      protokoll: geprueft.data.protokoll,
+      bisher,
+    }),
+  );
+}
+
+export async function meldeDefekt(
+  einsatzId: number,
+  _vorher: Formularstand,
+  formular: FormData,
+) {
+  const geprueft = defektdaten.safeParse(Object.fromEntries(formular));
+  if (!geprueft.success) return { fehler: sammleFehler(geprueft) };
+  return erfasse("Reparaturauftrag angelegt", (person) =>
+    protokolle.meldeDefekt(db, einsatzId, person, geprueft.data.defekt),
+  );
 }

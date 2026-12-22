@@ -158,7 +158,7 @@ describe("Prüfauftrag (R8)", () => {
         mitarbeiterNr: meister.mitarbeiterNr,
       },
     });
-    await db.auftrag.update({ where: { auftragNr }, data: { status: "eingeplant" } });
+    await db.auftrag.update({ where: { auftragNr }, data: { status: "eingeplant", protokoll: "In Ordnung" } });
     await erledigeAuftrag(db, einsatzId, meister);
     return { auftragNr, einsatzId };
   }

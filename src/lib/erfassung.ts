@@ -7,6 +7,7 @@ import { heute, tagAlsText } from "./format";
 import { bucheAb } from "./material";
 import type { StundenEingabe } from "./einsatz-eingabe";
 import type { VerbrauchEingabe } from "./material-eingabe";
+import { istPruefauftrag } from "./pruefregel";
 import { darf } from "./rechte";
 
 // Was nach der Arbeit passiert: Stunden und Material erfassen, Auftrag erledigen.
@@ -32,7 +33,8 @@ export const darfErledigen = (person: Person) =>
   person.qualifikation === "Geselle" ||
   person.qualifikation === "Meister";
 
-async function holeEinsatz(tx: Transaktion, einsatzId: number, person: Person) {
+/** Der Einsatz, wenn die Person daran noch etwas eintragen darf. */
+export async function holeEinsatz(tx: Transaktion, einsatzId: number, person: Person) {
   const einsatz = await tx.einsatz.findUniqueOrThrow({
     where: { einsatzId },
     include: { auftrag: { include: { angebot: true } } },
@@ -129,7 +131,7 @@ export function erledigeAuftrag(
   person: Person,
 ) {
   return db.$transaction(async (tx) => {
-    const { auftragNr } = await holeEinsatz(tx, einsatzId, person);
+    const { auftrag, auftragNr } = await holeEinsatz(tx, einsatzId, person);
     if (!darfErledigen(person)) throw new KeinRecht();
     const offen = await tx.einsatz.findMany({
       where: { auftragNr, erfasstAm: null },
@@ -141,6 +143,9 @@ export function erledigeAuftrag(
         "auftrag",
         `Es fehlen noch Stunden von: ${[...namen].join(", ")}.`,
       );
+    }
+    if (istPruefauftrag(auftrag) && !auftrag.protokoll) {
+      throw new Regelverstoss("auftrag", "Das Protokoll der Prüfung fehlt noch.");
     }
     await tx.auftrag.update({
       where: { auftragNr },
@@ -206,6 +211,13 @@ export async function ladeErfassung(
           auftragsart: true,
           beschreibung: true,
           status: true,
+          protokoll: true,
+          prueftNotlicht: true,
+          prueftStromkasten: true,
+          reparaturen: {
+            select: { auftragNr: true, beschreibung: true },
+            orderBy: { auftragNr: "asc" },
+          },
           kunde: { select: { name: true, adresse: true } },
           einsaetze: {
             select: {

@@ -83,12 +83,18 @@ model Auftrag {
   prueftNotlicht    Boolean          @default(false) @map("prueft_notlicht")
   prueftStromkasten Boolean          @default(false) @map("prueft_stromkasten")
 
+  // Reparaturaufträge merken sich, bei welcher Prüfung der Defekt aufgefallen ist.
+  ausPruefungNr Int?      @map("aus_pruefung_nr")
+  ausPruefung   Auftrag?  @relation("Defekt", fields: [ausPruefungNr], references: [auftragNr], onDelete: Restrict)
+  reparaturen   Auftrag[] @relation("Defekt")
+
   einsaetze         Einsatz[]
   materialverbrauch Materialverbrauch[]
   rechnung          Rechnung?
 
   @@index([kundenNr])
   @@index([vertragNr])
+  @@index([ausPruefungNr])
   @@index([status])
   @@map("auftrag")
 }

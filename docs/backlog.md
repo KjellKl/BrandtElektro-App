@@ -18,7 +18,7 @@ Grundlage ist `SPEC.md`. Jedes Feature ist ein Ablauf, den eine Person in der Ap
 | F-008 | Offene Rechnungen verfolgen, mahnen und als bezahlt markieren | 2 | fertig | BR5; Rechnung |
 | F-009 | Wartungsvertrag abschließen und Jahrespauschale abrechnen | 3 | fertig | Wartungsvertrag, Kunde, Rechnung (R7, R9) |
 | F-010 | An fällige Prüfung erinnert werden und Prüftermin anlegen | 3 | fertig | Wartungsvertrag, Auftrag (R8) |
-| F-011 | Prüfung protokollieren und Defekt als Reparaturauftrag anlegen | 3 | offen | Wartungsvertrag, Auftrag (R8) |
+| F-011 | Prüfung protokollieren und Defekt als Reparaturauftrag anlegen | 3 | fertig | Wartungsvertrag, Auftrag (R8) |
 | F-012 | Werkzeug entnehmen, finden und zurückgeben | 3 | offen | Werkzeug, Mitarbeiter (R6) |
 
 ## Vor dem jeweiligen Feature zu klären

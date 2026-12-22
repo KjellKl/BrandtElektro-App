@@ -66,3 +66,8 @@
 | 2026-12-22 | **Die letzte Prüfung wird aus den erledigten Prüfaufträgen berechnet**, es zählt der letzte Einsatztag. Die Felder am Vertrag gelten nur für Prüfungen ohne Auftrag in der App. | Wird ein Auftrag wieder geöffnet, stimmt das Datum von selbst. |
 | 2026-12-22 | **Prüfaufträge brauchen kein Angebot und bekommen keine Rechnung.** Kunde, Auftragsart und Kosten stehen fest. | Sie sind mit der Jahrespauschale bezahlt (R5). |
 | 2026-12-22 | **Zusätzliche Felder am Auftrag, die nicht in der SPEC.md stehen:** `prueft_notlicht` und `prueft_stromkasten`. Jeder Vertrag umfasst beide Prüfungen. | Ein Auftrag kann eine oder beide Prüfungen abdecken. |
+| 2026-12-22 | **F-011: Ein Prüfauftrag lässt sich erst mit Protokoll abschließen.** Es ist freier Text, alle im Einsatz schreiben am selben. | Die SPEC.md verlangt für jede Prüfung ein Protokoll, nennt aber keine festen Prüfpunkte. |
+| 2026-12-22 | **Das Protokoll wird nicht überschrieben, wenn es inzwischen jemand geändert hat.** Die App warnt stattdessen. | Mehrere Monteure können gleichzeitig daran schreiben. |
+| 2026-12-22 | **Jeder gemeldete Defekt wird sofort ein eigener offener Reparaturauftrag.** Die Kosten schätzt danach das Büro. | Monteure sehen keine Preise, und jede Reparatur lässt sich einzeln planen und abrechnen. |
+| 2026-12-22 | **Das Prüfprotokoll gibt es als Druckansicht, sobald die Prüfung erledigt ist**, ohne Preise. | Der Kunde soll sehen, was gemacht wurde, und nur den fertigen Stand bekommen. |
+| 2026-12-22 | **Zusätzliches Feld am Auftrag, das nicht in der SPEC.md steht:** `aus_pruefung_nr`. | So bleibt sichtbar, bei welcher Prüfung ein Defekt aufgefallen ist. |

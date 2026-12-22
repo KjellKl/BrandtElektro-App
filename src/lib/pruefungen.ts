@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
+import { REPARATUREN } from "./auftraege";
 import type { Datenbank } from "./db";
 import { pflichttext, Regelverstoss } from "./eingabe";
 import { ohneAuftrag, PRUEFUNGEN, type Pruefart, stehtAn } from "./pruefregel";
@@ -9,7 +10,7 @@ import { heutigerTag } from "./rechnungstage";
 export const MIT_PRUEFAUFTRAEGEN = {
   auftraege: {
     where: { OR: [{ prueftNotlicht: true }, { prueftStromkasten: true }] },
-    include: { einsaetze: { select: { datum: true } } },
+    include: { einsaetze: { select: { datum: true } }, reparaturen: REPARATUREN },
     orderBy: { auftragNr: "desc" },
   },
 } satisfies Prisma.WartungsvertragInclude;

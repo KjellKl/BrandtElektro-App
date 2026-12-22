@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { istAngebotOffen } from "./angebotsregel";
 import type { AuftragEingabe } from "./auftrag-eingabe";
 import type { Auftragsart, Status } from "./auswahl";
@@ -91,10 +92,21 @@ export function aendereAuftrag(
   });
 }
 
+/** Reparaturaufträge aus einer Prüfung, so viel wie die Listen brauchen. */
+export const REPARATUREN = {
+  select: { auftragNr: true, beschreibung: true, status: true },
+  orderBy: { auftragNr: "asc" },
+} satisfies Prisma.Auftrag$reparaturenArgs;
+
 export function findeAuftrag(db: Datenbank, auftragNr: number) {
   return db.auftrag.findUnique({
     where: { auftragNr },
-    include: { kunde: true, angebot: true, rechnung: true },
+    include: {
+      kunde: true,
+      angebot: true,
+      rechnung: true,
+      reparaturen: REPARATUREN,
+    },
   });
 }
 

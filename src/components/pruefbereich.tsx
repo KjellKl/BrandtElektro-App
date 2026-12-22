@@ -6,6 +6,7 @@ import { heutigerTag } from "@/lib/rechnungstage";
 import type { findeVertrag } from "@/lib/vertraege";
 import { StatusBadge } from "./anzeige";
 import { Prueffaelligkeit } from "./faellige-pruefungen";
+import { Reparaturliste } from "./protokollbereich";
 
 type Vertrag = NonNullable<Awaited<ReturnType<typeof findeVertrag>>>;
 
@@ -56,20 +57,24 @@ export function Pruefbereich({ vertrag }: { vertrag: Vertrag }) {
         {vertrag.auftraege.length > 0 && (
           <ul className="divide-y divide-linie border-t border-linie">
             {vertrag.auftraege.map((auftrag) => (
-              <li
-                key={auftrag.auftragNr}
-                className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-4 transition-colors hover:bg-stein/60"
-              >
-                <div className="min-w-0 wrap-anywhere">
-                  <Link
-                    href={`/auftraege/${auftrag.auftragNr}`}
-                    className="font-medium tabular-nums after:absolute after:inset-0"
-                  >
-                    {formatAuftragNr(auftrag.auftragNr)}
-                  </Link>
-                  <p className="text-sm text-tinte-leise">{auftrag.beschreibung}</p>
+              <li key={auftrag.auftragNr}>
+                <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-4 transition-colors hover:bg-stein/60">
+                  <div className="min-w-0 wrap-anywhere">
+                    <Link
+                      href={`/auftraege/${auftrag.auftragNr}`}
+                      className="font-medium tabular-nums after:absolute after:inset-0"
+                    >
+                      {formatAuftragNr(auftrag.auftragNr)}
+                    </Link>
+                    <p className="text-sm text-tinte-leise">{auftrag.beschreibung}</p>
+                  </div>
+                  <StatusBadge status={auftrag.status} />
                 </div>
-                <StatusBadge status={auftrag.status} />
+                {auftrag.reparaturen.length > 0 && (
+                  <div className="pl-5">
+                    <Reparaturliste reparaturen={auftrag.reparaturen} />
+                  </div>
+                )}
               </li>
             ))}
           </ul>

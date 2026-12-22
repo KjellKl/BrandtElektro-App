@@ -6,6 +6,7 @@ import { Angebotsbereich } from "@/components/angebotsbereich";
 import { Angabe, Faelligkeit, StatusBadge } from "@/components/anzeige";
 import { Einsatzliste } from "@/components/einsatzliste";
 import { WiederOeffnenKnopf } from "@/components/erfassung";
+import { Protokollbereich } from "@/components/protokollbereich";
 import { Rechnungsbereich } from "@/components/rechnung";
 import { istAngebotOffen, pruefeFreigabe } from "@/lib/angebotsregel";
 import { findeAuftrag } from "@/lib/auftraege";
@@ -132,14 +133,6 @@ export default async function AuftragSeite({
               )}
             </Angabe>
           </dl>
-          {auftrag.protokoll && (
-            <div className="mt-6 border-t border-linie pt-6">
-              <h3 className="text-sm text-tinte-leise">Protokoll</h3>
-              <p className="mt-0.5 max-w-prose wrap-anywhere whitespace-pre-line">
-                {auftrag.protokoll}
-              </p>
-            </div>
-          )}
         </section>
 
         <section className="karte p-5 sm:p-8">
@@ -166,17 +159,31 @@ export default async function AuftragSeite({
               </Link>
             </p>
           )}
+          {auftrag.ausPruefungNr && (
+            <p className="mt-1">
+              Aufgefallen bei Prüfung{" "}
+              <Link
+                href={`/auftraege/${auftrag.ausPruefungNr}`}
+                className="textlink tabular-nums"
+              >
+                {formatAuftragNr(auftrag.ausPruefungNr)}
+              </Link>
+            </p>
+          )}
         </section>
       </div>
 
       {pruefauftrag ? (
-        <section className="mt-10">
-          <h2 className="mb-4 text-2xl font-semibold">Rechnung</h2>
-          <p className="karte px-5 py-4 text-tinte-leise">
-            Durch die Jahrespauschale bezahlt. Der Auftrag bekommt keine eigene
-            Rechnung.
-          </p>
-        </section>
+        <>
+          <Protokollbereich auftrag={auftrag} />
+          <section className="mt-10">
+            <h2 className="mb-4 text-2xl font-semibold">Rechnung</h2>
+            <p className="karte px-5 py-4 text-tinte-leise">
+              Durch die Jahrespauschale bezahlt. Der Auftrag bekommt keine eigene
+              Rechnung.
+            </p>
+          </section>
+        </>
       ) : (
         <>
           <Angebotsbereich auftrag={auftrag} rolle={person.rolle} />

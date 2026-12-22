@@ -10,6 +10,7 @@ import {
   Stundenformular,
 } from "@/components/erfassung";
 import { Meldung } from "@/components/felder";
+import { Pruefprotokoll } from "@/components/protokollbereich";
 import { db } from "@/lib/db";
 import { formatUhrzeit } from "@/lib/einsatzregeln";
 import { darfErledigen, GESPERRT, ladeErfassung } from "@/lib/erfassung";
@@ -21,6 +22,8 @@ import {
   tagAlsText,
 } from "@/lib/format";
 import { materialZurAuswahl } from "@/lib/material";
+import { letzteProtokolle } from "@/lib/protokoll";
+import { istPruefauftrag } from "@/lib/pruefregel";
 import { verlangeAnmeldung } from "@/lib/sitzung";
 import { formatWochentag } from "@/lib/woche";
 
@@ -40,6 +43,8 @@ export default async function EinsatzSeite({
   const tag = tagAlsText(einsatz.datum);
   const eigener = einsatz.mitarbeiterNr === person.mitarbeiterNr;
   const allesErfasst = auftrag.einsaetze.every((e) => e.erfasstAm);
+  const pruefung = istPruefauftrag(auftrag);
+  const protokollFehlt = pruefung && !auftrag.protokoll;
 
   return (
     <div className="max-w-3xl">
@@ -120,6 +125,14 @@ export default async function EinsatzSeite({
           )}
         </section>
 
+        {pruefung && (
+          <Pruefprotokoll
+            einsatz={einsatz}
+            letzte={eingeplant ? await letzteProtokolle(db, auftrag.auftragNr) : []}
+            schreibbar={offen && tag <= heute()}
+          />
+        )}
+
         <section className="karte p-5 sm:p-8">
           <h2 className="mb-4 text-2xl font-semibold">Abschluss</h2>
           <ul className="mb-6 space-y-2">
@@ -136,6 +149,16 @@ export default async function EinsatzSeite({
                 </span>
               </li>
             ))}
+            {pruefung && (
+              <li className="flex items-start gap-2.5">
+                {protokollFehlt ? (
+                  <Clock aria-hidden className="mt-0.5 size-5 shrink-0 text-tinte-leise" />
+                ) : (
+                  <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-gruen" />
+                )}
+                {protokollFehlt ? "Protokoll fehlt noch" : "Protokoll geschrieben"}
+              </li>
+            )}
           </ul>
           {!eingeplant ? (
             <p className="font-medium text-gruen">
@@ -147,11 +170,12 @@ export default async function EinsatzSeite({
             <p className="text-tinte-leise">
               Ein Geselle oder Meister schließt den Auftrag ab.
             </p>
-          ) : allesErfasst ? (
+          ) : allesErfasst && !protokollFehlt ? (
             <ErledigtKnopf einsatzId={einsatzId} />
           ) : (
             <p className="text-tinte-leise">
-              Der Auftrag lässt sich abschließen, sobald alle Stunden da sind.
+              Der Auftrag lässt sich abschließen, sobald alle Stunden
+              {pruefung && " und das Protokoll"} da sind.
             </p>
           )}
         </section>

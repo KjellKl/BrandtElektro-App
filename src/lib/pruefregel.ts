@@ -87,7 +87,12 @@ export const ohneAuftrag = (vertrag: Pruefvertrag) =>
 export const stehtAn = ({ faelligAm }: { faelligAm: Date }, heute: Date) =>
   faelligAm <= plusTage(heute, VORLAUF_TAGE);
 
+const namen = (pruefungen: { name: string }[]) =>
+  pruefungen.map(({ name }) => name).join(" und ");
+
+/** Was ein Prüfauftrag umfasst, z. B. „Notlicht und Stromkasten“. */
+export const pruefumfang = (auftrag: Umfang) =>
+  namen(PRUEFUNGEN.filter(({ auftragsfeld }) => auftrag[auftragsfeld]));
+
 export const pruefbeschreibung = (arten: readonly Pruefart[]) =>
-  `Prüfung laut Wartungsvertrag: ${PRUEFUNGEN.filter(({ art }) => arten.includes(art))
-    .map(({ name }) => name)
-    .join(" und ")}`;
+  `Prüfung laut Wartungsvertrag: ${namen(PRUEFUNGEN.filter(({ art }) => arten.includes(art)))}`;

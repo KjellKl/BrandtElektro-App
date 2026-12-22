@@ -16,7 +16,7 @@ import { Aktionsknopf } from "./aktionsknopf";
 import { Meldung, Textfeld, useFormular } from "./felder";
 import { Suchauswahl } from "./suchauswahl";
 
-function Erfolg({ text }: { text?: string }) {
+export function Erfolg({ text }: { text?: string }) {
   return (
     <p role="status" className="text-sm font-medium text-gruen">
       {text}
