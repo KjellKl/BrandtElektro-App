@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import {
-  type FormEvent,
   type InputHTMLAttributes,
   startTransition,
+  type SubmitEvent,
   useActionState,
   useEffect,
   useRef,
@@ -15,7 +15,7 @@ type Aktion = (vorher: Formularstand, daten: FormData) => Promise<Formularstand>
 
 /** Schickt ein Formular ab, behält die Eingaben und springt bei Fehlern zum ersten Feld. */
 export function useFormular(aktion: Aktion) {
-  const [{ fehler, meldung }, ausfuehren, speichert] = useActionState<
+  const [{ fehler, meldung, erfolg }, ausfuehren, speichert] = useActionState<
     Formularstand,
     FormData
   >(aktion, { fehler: {} });
@@ -29,14 +29,15 @@ export function useFormular(aktion: Aktion) {
     ref,
     action: ausfuehren,
     noValidate: true,
-    onSubmit: (ereignis: FormEvent<HTMLFormElement>) => {
+    onSubmit: (ereignis: SubmitEvent<HTMLFormElement>) => {
       // Von Hand abgeschickt, weil React das Formular sonst danach leert.
       ereignis.preventDefault();
-      const daten = new FormData(ereignis.currentTarget);
+      const knopf = ereignis.nativeEvent.submitter;
+      const daten = new FormData(ereignis.currentTarget, knopf);
       startTransition(() => ausfuehren(daten));
     },
   };
-  return { fehler, meldung, speichert, formular };
+  return { fehler, meldung, erfolg, speichert, formular };
 }
 
 export function Meldung({ text }: { text?: string }) {
@@ -75,6 +76,7 @@ export function Textfeld({
   label,
   pflicht = false,
   fehler,
+  id = feld,
   ...rest
 }: {
   feld: string;
@@ -84,19 +86,20 @@ export function Textfeld({
 } & InputHTMLAttributes<HTMLInputElement>) {
   return (
     <div>
-      <label htmlFor={feld} className="label">
+      <label htmlFor={id} className="label">
         {label} {pflicht && <Pflicht />}
       </label>
       <input
-        id={feld}
+        id={id}
         name={feld}
         autoComplete="off"
         aria-required={pflicht}
         className="feld tabular-nums"
-        {...fehlerbezug(feld, fehler)}
+        aria-invalid={fehler[feld] ? true : undefined}
+        aria-describedby={fehler[feld] ? `${id}-fehler` : undefined}
         {...rest}
       />
-      <Fehlertext feld={feld} text={fehler[feld]} />
+      <Fehlertext feld={id} text={fehler[feld]} />
     </div>
   );
 }

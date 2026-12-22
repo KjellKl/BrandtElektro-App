@@ -61,7 +61,11 @@ export function Wochentabelle({
                         key={einsatz.einsatzId}
                         href={ziel(einsatz)}
                         title={einsatz.auftrag.beschreibung}
-                        className="block rounded-feld bg-blau-hell px-2 py-1.5 text-sm text-blau transition-colors hover:bg-blau hover:text-white"
+                        className={`block rounded-feld px-2 py-1.5 text-sm transition-colors hover:text-white ${
+                          einsatz.erfasstAm
+                            ? "bg-gruen-hell text-gruen hover:bg-gruen"
+                            : "bg-blau-hell text-blau hover:bg-blau"
+                        }`}
                       >
                         <span className="block font-medium tabular-nums">
                           {formatUhrzeit(einsatz)}
@@ -69,6 +73,7 @@ export function Wochentabelle({
                         <span className="line-clamp-2 wrap-anywhere">
                           {einsatz.auftrag.kunde.name}
                         </span>
+                        {einsatz.erfasstAm && <span className="block">erfasst</span>}
                       </Link>
                     ))}
                 </td>

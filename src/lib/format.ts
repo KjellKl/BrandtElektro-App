@@ -37,3 +37,21 @@ export const formatKundenNr = (nr: number) =>
 export function leseNummer(wert: string | undefined): number | null {
   return wert && /^[1-9]\d{0,8}$/.test(wert) ? Number(wert) : null;
 }
+
+export const formatMaterialNr = (nr: number) =>
+  `M-${String(nr).padStart(4, "0")}`;
+
+/** Menge oder Stunden mit höchstens zwei Nachkommastellen, z. B. „2,5“. */
+export const formatZahl = (zahl: number) =>
+  zahl.toLocaleString("de-DE", { maximumFractionDigits: 2 });
+
+export const formatEuro = (cent: number) =>
+  (cent / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+
+/** Echter Zeitpunkt, z. B. wann etwas erfasst wurde, in deutscher Zeit. */
+export const formatMoment = (zeitpunkt: Date) =>
+  zeitpunkt.toLocaleString("de-DE", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Europe/Berlin",
+  });

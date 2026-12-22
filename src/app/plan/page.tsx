@@ -7,9 +7,11 @@ import { Einsatzliste } from "@/components/einsatzliste";
 import { Wochentabelle } from "@/components/wochentabelle";
 import { db } from "@/lib/db";
 import {
+  istPlanbar,
   ladeEinsaetze,
   ladeNichtEingeplante,
   nachTeams,
+  type Planeinsatz,
 } from "@/lib/einsaetze";
 import { formatAuftragNr, heute, tagAlsText } from "@/lib/format";
 import { ladeMitarbeiter } from "@/lib/mitarbeiter";
@@ -45,10 +47,13 @@ export default async function PlanSeite({ searchParams }: PageProps<"/plan">) {
     : [];
   const offene = ganzerPlan ? await ladeNichtEingeplante(db) : [];
 
-  const ziel = (einsatz: { einsatzId: number; auftrag: { auftragNr: number } }) =>
-    planen
-      ? `/plan/${einsatz.einsatzId}`
-      : `/auftraege/${einsatz.auftrag.auftragNr}`;
+  // Geplantes lässt sich umplanen, bei Erfasstem geht es um Stunden und Material.
+  const ziel = (einsatz: Planeinsatz) =>
+    !ganzerPlan || (planen && !istPlanbar(einsatz))
+      ? `/einsatz/${einsatz.einsatzId}`
+      : planen
+        ? `/plan/${einsatz.einsatzId}`
+        : `/auftraege/${einsatz.auftrag.auftragNr}`;
   const belegteTage = tage
     .map((tag) => ({
       tag,
@@ -119,7 +124,7 @@ export default async function PlanSeite({ searchParams }: PageProps<"/plan">) {
                 </h2>
                 <Einsatzliste
                   einsaetze={eintraege}
-                  ziel={ganzerPlan ? ziel : undefined}
+                  ziel={ziel}
                   mitTeam={ganzerPlan}
                 />
               </section>

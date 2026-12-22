@@ -4,13 +4,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Angabe, Faelligkeit, StatusBadge } from "@/components/anzeige";
 import { Einsatzliste } from "@/components/einsatzliste";
+import { WiederOeffnenKnopf } from "@/components/erfassung";
 import { findeAuftrag } from "@/lib/auftraege";
 import { db } from "@/lib/db";
-import { ladeEinsaetze, nachTeams } from "@/lib/einsaetze";
+import { istPlanbar, ladeEinsaetze, nachTeams } from "@/lib/einsaetze";
+import { ladeVerbrauch } from "@/lib/erfassung";
 import {
   formatAuftragNr,
   formatKundenNr,
+  formatMoment,
   formatTag,
+  formatZahl,
   formatZeitpunkt,
   leseNummer,
 } from "@/lib/format";
@@ -33,6 +37,7 @@ export default async function AuftragSeite({
   const auftrag = nummer && (await findeAuftrag(db, nummer));
   if (!auftrag) notFound();
   const { kunde } = auftrag;
+  const verbrauch = await ladeVerbrauch(db, auftrag.auftragNr);
   const einsaetze = nachTeams(
     await ladeEinsaetze(db, { auftragNr: auftrag.auftragNr }),
   );
@@ -66,6 +71,9 @@ export default async function AuftragSeite({
             <Pencil aria-hidden className="size-4" />
             Bearbeiten
           </Link>
+          {auftrag.status === "erledigt" && darf(person.rolle, "planen") && (
+            <WiederOeffnenKnopf auftragNr={auftrag.auftragNr} />
+          )}
           {planbar && (
             <Link
               href={`/plan/neu?auftrag=${auftrag.auftragNr}`}
@@ -131,11 +139,38 @@ export default async function AuftragSeite({
           <Einsatzliste
             einsaetze={einsaetze}
             ziel={
-              planbar ? (einsatz) => `/plan/${einsatz.einsatzId}` : undefined
+              darf(person.rolle, "planen")
+                ? (einsatz) =>
+                    `/${istPlanbar(einsatz) ? "plan" : "einsatz"}/${einsatz.einsatzId}`
+                : undefined
             }
             mitTag
             mitAuftrag={false}
           />
+        </section>
+      )}
+
+      {verbrauch.length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-4 text-2xl font-semibold">Verbautes Material</h2>
+          <ul className="karte divide-y divide-linie">
+            {verbrauch.map((posten) => (
+              <li
+                key={posten.verbrauchId}
+                className="flex items-start justify-between gap-6 px-5 py-4"
+              >
+                <div className="min-w-0 wrap-anywhere">
+                  <p className="font-medium">{posten.material.bezeichnung}</p>
+                  <p className="text-sm text-tinte-leise tabular-nums">
+                    {posten.person.name}, {formatMoment(posten.erfasstAm)}
+                  </p>
+                </div>
+                <p className="shrink-0 tabular-nums">
+                  {formatZahl(posten.menge)} {posten.material.einheit}
+                </p>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </>

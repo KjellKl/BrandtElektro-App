@@ -2,47 +2,53 @@
 
 import { Plus } from "lucide-react";
 import { type KeyboardEvent, useState } from "react";
-import { formatKundenNr } from "@/lib/format";
-import type { KundeZurAuswahl } from "@/lib/kunden";
 import { passtZurSuche } from "@/lib/suche";
 import { Fehlertext, Pflicht } from "./felder";
 
 const HOECHSTENS = 6;
 
-/** Kundensuche mit Vorschlägen. Die letzte Zeile legt den gesuchten Namen neu an. */
-export function Kundenauswahl({
-  kunden,
+type Eintrag = { nr: number; titel: string; zusatz: string; suchtext: string };
+
+/** Suchfeld mit Vorschlägen. Mit onNeu legt die letzte Zeile den gesuchten Text neu an. */
+export function Suchauswahl({
+  feld,
+  label,
+  platzhalter,
+  eintraege,
+  neu,
   fehler,
   onWahl,
-  onNeu,
 }: {
-  kunden: KundeZurAuswahl[];
+  feld: string;
+  label: string;
+  platzhalter: string;
+  eintraege: Eintrag[];
+  neu?: { text: string; onNeu: (suche: string) => void };
   fehler?: string;
-  onWahl: (kunde: KundeZurAuswahl) => void;
-  onNeu: (name: string) => void;
+  onWahl: (nr: number) => void;
 }) {
   const [suche, setSuche] = useState("");
   const [offen, setOffen] = useState(false);
   const [markiert, setMarkiert] = useState(0);
+  const liste = `${feld}-vorschlaege`;
 
-  const treffer = kunden.filter((kunde) =>
-    passtZurSuche(suche.trim(), [
-      kunde.name,
-      kunde.adresse,
-      formatKundenNr(kunde.kundenNr),
-    ]),
+  const treffer = eintraege.filter((eintrag) =>
+    passtZurSuche(suche.trim(), [eintrag.titel, eintrag.zusatz, eintrag.suchtext]),
   );
   const sichtbar = treffer.slice(0, HOECHSTENS);
-  const uebernehmen = (index: number) =>
-    index < sichtbar.length ? onWahl(sichtbar[index]) : onNeu(suche.trim());
+  const anzahl = sichtbar.length + (neu ? 1 : 0);
+
+  function uebernehmen(index: number) {
+    if (index < sichtbar.length) onWahl(sichtbar[index].nr);
+    else neu?.onNeu(suche.trim());
+  }
 
   function taste(ereignis: KeyboardEvent) {
-    const anzahl = sichtbar.length + 1;
     if (ereignis.key === "ArrowDown" || ereignis.key === "ArrowUp") {
       ereignis.preventDefault();
       if (!offen) return setOffen(true);
       const schritt = ereignis.key === "ArrowDown" ? 1 : -1;
-      setMarkiert((markiert + schritt + anzahl) % anzahl);
+      if (anzahl > 0) setMarkiert((markiert + schritt + anzahl) % anzahl);
     } else if (ereignis.key === "Enter") {
       // Enter wählt aus und schickt hier nie das Formular ab.
       ereignis.preventDefault();
@@ -53,7 +59,7 @@ export function Kundenauswahl({
   }
 
   const zeile = (index: number) => ({
-    id: `kunde-option-${index}`,
+    id: `${feld}-option-${index}`,
     role: "option",
     "aria-selected": index === markiert,
     onMouseEnter: () => setMarkiert(index),
@@ -66,21 +72,23 @@ export function Kundenauswahl({
 
   return (
     <div className="relative">
-      <label htmlFor="kundenNr" className="label">
-        Kunde suchen <Pflicht />
+      <label htmlFor={feld} className="label">
+        {label} <Pflicht />
       </label>
       <input
-        id="kundenNr"
+        id={feld}
         role="combobox"
         aria-expanded={offen}
-        aria-controls="kunden-vorschlaege"
-        aria-activedescendant={offen ? `kunde-option-${markiert}` : undefined}
+        aria-controls={liste}
+        aria-activedescendant={
+          offen && anzahl > 0 ? `${feld}-option-${markiert}` : undefined
+        }
         aria-autocomplete="list"
         aria-required
         aria-invalid={fehler ? true : undefined}
-        aria-describedby={fehler ? "kundenNr-fehler" : undefined}
+        aria-describedby={fehler ? `${feld}-fehler` : undefined}
         autoComplete="off"
-        placeholder="Name, Adresse oder Kundennummer"
+        placeholder={platzhalter}
         value={suche}
         onChange={(ereignis) => {
           setSuche(ereignis.target.value);
@@ -93,33 +101,40 @@ export function Kundenauswahl({
         onKeyDown={taste}
         className="feld"
       />
-      <Fehlertext feld="kundenNr" text={fehler} />
+      <Fehlertext feld={feld} text={fehler} />
       {offen && (
         <ul
-          id="kunden-vorschlaege"
+          id={liste}
           role="listbox"
-          aria-label="Kunden"
+          aria-label={label}
           className="absolute top-full z-10 mt-1 max-h-96 w-full overflow-y-auto rounded-karte border border-linie bg-flaeche py-1 shadow-liste"
         >
-          {sichtbar.map((kunde, index) => (
-            <li key={kunde.kundenNr} {...zeile(index)}>
-              <span className="block font-medium">{kunde.name}</span>
+          {sichtbar.map((eintrag, index) => (
+            <li key={eintrag.nr} {...zeile(index)}>
+              <span className="block font-medium">{eintrag.titel}</span>
               <span className="block text-sm text-tinte-leise">
-                {kunde.adresse}
+                {eintrag.zusatz}
               </span>
             </li>
           ))}
+          {treffer.length === 0 && !neu && (
+            <li role="presentation" className="px-3 py-2.5 text-tinte-leise">
+              Nichts gefunden. Frag im Büro nach, ob es angelegt ist.
+            </li>
+          )}
           {treffer.length > HOECHSTENS && (
             <li role="presentation" className="px-3 py-2 text-sm text-tinte-leise">
               {treffer.length - HOECHSTENS} weitere, tipp mehr vom Namen ein.
             </li>
           )}
-          <li {...zeile(sichtbar.length)}>
-            <span className="flex items-center gap-2 font-medium text-kupfer-dunkel">
-              <Plus aria-hidden className="size-4 shrink-0" />
-              {suche.trim() ? `„${suche.trim()}“ neu anlegen` : "Neuen Kunden anlegen"}
-            </span>
-          </li>
+          {neu && (
+            <li {...zeile(sichtbar.length)}>
+              <span className="flex items-center gap-2 font-medium text-kupfer-dunkel">
+                <Plus aria-hidden className="size-4 shrink-0" />
+                {suche.trim() ? `„${suche.trim()}“ neu anlegen` : neu.text}
+              </span>
+            </li>
+          )}
         </ul>
       )}
     </div>

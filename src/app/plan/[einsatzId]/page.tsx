@@ -1,5 +1,7 @@
+import { ClipboardCheck } from "lucide-react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
 import { Auftragskarte } from "@/components/auftragskarte";
 import { Einsatzformular } from "@/components/einsatzformular";
 import { db } from "@/lib/db";
@@ -17,12 +19,21 @@ export default async function EinsatzAendernSeite({
   const nummer = leseNummer((await params).einsatzId);
   const einsatz = nummer && (await findeEinsatz(db, nummer));
   if (!einsatz) notFound();
+  if (einsatz.erfasstAm || einsatz.auftrag.status !== "eingeplant") {
+    redirect(`/einsatz/${einsatz.einsatzId}`);
+  }
   const personen = await ladeMitarbeiter(db);
   const datum = tagAlsText(einsatz.datum);
 
   return (
     <>
-      <h1 className="titel mb-8">Einsatz ändern</h1>
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <h1 className="titel">Einsatz ändern</h1>
+        <Link href={`/einsatz/${einsatz.einsatzId}`} className="knopf knopf-neben">
+          <ClipboardCheck aria-hidden className="size-5" />
+          Stunden und Material
+        </Link>
+      </div>
       <div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
         <div>
           <Einsatzformular

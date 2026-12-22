@@ -28,12 +28,12 @@ export function ueberschneiden(a: Zeitangabe, b: Zeitangabe): boolean {
 }
 
 /**
- * BR1: Sucht unter den Einsätzen eines Auftrags einen Lehrling, der zeitweise allein wäre.
+ * BR1: Sucht unter den Einsätzen eines Auftrags die Lehrlinge, die zeitweise allein wären.
  * Gesellen und Meister dürfen sich abwechseln, solange keine Lücke entsteht.
  */
-export function findeLehrlingAllein<
+export function findeLehrlingeAllein<
   T extends Zeitangabe & { mitarbeiter: { qualifikation: Qualifikation | null } },
->(einsaetze: T[]): T | undefined {
+>(einsaetze: T[]): T[] {
   const begleitung = einsaetze
     .filter(({ mitarbeiter }) =>
       ["Geselle", "Meister"].includes(mitarbeiter.qualifikation ?? ""),
@@ -43,7 +43,7 @@ export function findeLehrlingAllein<
 
   return einsaetze
     .filter(({ mitarbeiter }) => mitarbeiter.qualifikation === "Lehrling")
-    .find((einsatz) => {
+    .filter((einsatz) => {
       const { von, bis } = spanne(einsatz);
       let begleitetBis = von;
       for (const person of begleitung) {

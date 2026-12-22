@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { nachTeams } from "@/lib/einsaetze";
 import { formatUhrzeit } from "@/lib/einsatzregeln";
-import { formatTag } from "@/lib/format";
+import { formatTag, formatZahl } from "@/lib/format";
 import { formatWochentag } from "@/lib/woche";
 
 type Eintrag = ReturnType<typeof nachTeams>[number];
@@ -41,6 +41,11 @@ export function Einsatzliste({
               <p className="font-medium tabular-nums">{zeit}</p>
             )}
             {mitTeam && <p>{einsatz.team.join(", ")}</p>}
+            {einsatz.erfasstAm && (
+              <p className="text-sm font-medium text-gruen tabular-nums">
+                {formatZahl(einsatz.stunden)} Stunden erfasst
+              </p>
+            )}
             {mitAuftrag && (
               <>
                 <p>

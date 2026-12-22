@@ -68,7 +68,8 @@ model Auftrag {
   kundenNr Int   @map("kunden_nr")
   kunde    Kunde @relation(fields: [kundenNr], references: [kundenNr], onDelete: Restrict)
 
-  einsaetze Einsatz[]
+  einsaetze         Einsatz[]
+  materialverbrauch Materialverbrauch[]
 
   @@index([kundenNr])
   @@index([status])
@@ -76,22 +77,25 @@ model Auftrag {
 }
 
 model Mitarbeiter {
-  mitarbeiterNr Int            @id @default(autoincrement()) @map("mitarbeiter_nr")
-  name          String
+  mitarbeiterNr     Int                 @id @default(autoincrement()) @map("mitarbeiter_nr")
+  name              String
   // Leer bei Personen ohne handwerkliche Ausbildung, z. B. im Büro. Sie lassen sich nicht einplanen.
-  qualifikation Qualifikation?
-  rolle         Rolle
-  einsaetze     Einsatz[]
+  qualifikation     Qualifikation?
+  rolle             Rolle
+  einsaetze         Einsatz[]
+  materialverbrauch Materialverbrauch[]
 
   @@map("mitarbeiter")
 }
 
 // R2: Ein Einsatz ist eine Person bei einem Auftrag zu einer Zeit.
 model Einsatz {
-  einsatzId Int      @id @default(autoincrement()) @map("einsatz_id")
+  einsatzId Int       @id @default(autoincrement()) @map("einsatz_id")
   datum     DateTime
   beginn    String // Uhrzeit als HH:MM
+  // Erst die geplante Dauer, nach dem Erfassen die tatsächliche. erfasst_am unterscheidet beides.
   stunden   Float
+  erfasstAm DateTime? @map("erfasst_am")
 
   auftragNr     Int         @map("auftrag_nr")
   auftrag       Auftrag     @relation(fields: [auftragNr], references: [auftragNr], onDelete: Restrict)
@@ -101,4 +105,33 @@ model Einsatz {
   @@index([auftragNr])
   @@index([mitarbeiterNr, datum])
   @@map("einsatz")
+}
+
+model Material {
+  materialNr    Int                 @id @default(autoincrement()) @map("material_nr")
+  bezeichnung   String
+  einheit       String
+  einkaufspreis Int // in Cent, damit beim Rechnen keine Rundungsfehler entstehen
+  lagerbestand  Float // höchstens zwei Nachkommastellen, darf negativ werden
+  verbrauch     Materialverbrauch[]
+
+  @@map("material")
+}
+
+// R3: Material, das bei einem Auftrag verbaut wurde.
+model Materialverbrauch {
+  verbrauchId Int      @id @default(autoincrement()) @map("verbrauch_id")
+  menge       Float
+  erfasstAm   DateTime @default(now()) @map("erfasst_am")
+
+  auftragNr  Int         @map("auftrag_nr")
+  auftrag    Auftrag     @relation(fields: [auftragNr], references: [auftragNr], onDelete: Restrict)
+  materialNr Int         @map("material_nr")
+  material   Material    @relation(fields: [materialNr], references: [materialNr], onDelete: Restrict)
+  erfasstVon Int         @map("erfasst_von")
+  person     Mitarbeiter @relation(fields: [erfasstVon], references: [mitarbeiterNr], onDelete: Restrict)
+
+  @@index([auftragNr])
+  @@index([materialNr])
+  @@map("materialverbrauch")
 }

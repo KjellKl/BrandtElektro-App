@@ -4,6 +4,7 @@ import type { Rolle } from "./auswahl";
 const RECHTE = {
   auftraege: ["Inhaber", "Planung", "Buero"],
   ganzerPlan: ["Inhaber", "Planung", "Buero"],
+  material: ["Inhaber", "Planung", "Buero"],
   planen: ["Inhaber", "Planung"],
   mitarbeiter: ["Inhaber"],
 } satisfies Record<string, Rolle[]>;

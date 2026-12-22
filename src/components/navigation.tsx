@@ -5,6 +5,7 @@ import {
   ClipboardList,
   HardHat,
   LogOut,
+  Package,
   Users,
   Zap,
 } from "lucide-react";
@@ -16,6 +17,7 @@ type Person = {
   name: string;
   rolle: string;
   auftraege: boolean;
+  material: boolean;
   mitarbeiter: boolean;
 };
 
@@ -23,6 +25,7 @@ const PUNKTE = [
   { href: "/plan", name: "Plan", Icon: CalendarDays, sichtbar: () => true },
   { href: "/auftraege", name: "Aufträge", Icon: ClipboardList, sichtbar: (p: Person) => p.auftraege },
   { href: "/kunden", name: "Kunden", Icon: Users, sichtbar: (p: Person) => p.auftraege },
+  { href: "/material", name: "Material", Icon: Package, sichtbar: (p: Person) => p.material },
   { href: "/mitarbeiter", name: "Mitarbeiter", Icon: HardHat, sichtbar: (p: Person) => p.mitarbeiter },
 ];
 
@@ -41,17 +44,20 @@ export function Navigation({ person }: { person: Person | null }) {
         <>
           <nav
             aria-label="Hauptmenü"
-            className="order-last flex w-full gap-1 md:order-none md:flex-col"
+            className="order-last flex w-full flex-wrap gap-0.5 min-[26rem]:gap-1 md:order-none md:flex-col"
           >
             {PUNKTE.filter(({ sichtbar }) => sichtbar(person)).map(
               ({ href, name, Icon }) => {
-                const aktiv = pfad === href || pfad.startsWith(`${href}/`);
+                const aktiv =
+                  pfad === href ||
+                  pfad.startsWith(`${href}/`) ||
+                  (href === "/plan" && pfad.startsWith("/einsatz/"));
                 return (
                   <Link
                     key={href}
                     href={href}
                     aria-current={aktiv ? "page" : undefined}
-                    className={`flex min-h-11 items-center gap-2.5 rounded-feld px-2.5 text-sm font-medium transition-colors md:px-3 md:text-base ${
+                    className={`flex min-h-11 items-center gap-2.5 rounded-feld px-1.5 text-sm font-medium transition-colors min-[26rem]:px-2.5 md:px-3 md:text-base ${
                       aktiv ? "bg-kupfer text-white" : "text-stein hover:bg-white/10"
                     }`}
                   >

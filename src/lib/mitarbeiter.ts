@@ -1,6 +1,6 @@
 import type { Datenbank } from "./db";
 import { Regelverstoss } from "./eingabe";
-import { pruefeLehrlinge } from "./einsaetze";
+import { mitLehrlingsregel } from "./einsaetze";
 import type { MitarbeiterEingabe } from "./mitarbeiter-eingabe";
 
 export async function ladeMitarbeiter(db: Datenbank) {
@@ -37,26 +37,23 @@ export function aendereMitarbeiter(
   eingabe: MitarbeiterEingabe,
 ) {
   return db.$transaction(async (tx) => {
-    const person = await tx.mitarbeiter.update({
-      where: { mitarbeiterNr },
-      data: eingabe,
-      include: { einsaetze: true },
-    });
+    const einsaetze = await tx.einsatz.findMany({ where: { mitarbeiterNr } });
+    const auftraege = [...new Set(einsaetze.map((e) => e.auftragNr))];
+    // BR1 gilt auch, wenn aus einer Begleitung nachträglich ein Lehrling wird.
+    const person = await mitLehrlingsregel(tx, auftraege, "qualifikation", () =>
+      tx.mitarbeiter.update({ where: { mitarbeiterNr }, data: eingabe }),
+    );
     if ((await tx.mitarbeiter.count({ where: { rolle: "Inhaber" } })) === 0) {
       throw new Regelverstoss(
         "rolle",
         "Mindestens eine Person muss Inhaber bleiben.",
       );
     }
-    if (!person.qualifikation && person.einsaetze.length > 0) {
+    if (!person.qualifikation && einsaetze.length > 0) {
       throw new Regelverstoss(
         "qualifikation",
         "Diese Person hat Einsätze und braucht deshalb eine Qualifikation.",
       );
-    }
-    // BR1 gilt auch, wenn aus einer Begleitung nachträglich ein Lehrling wird.
-    for (const auftragNr of new Set(person.einsaetze.map((e) => e.auftragNr))) {
-      await pruefeLehrlinge(tx, auftragNr, "qualifikation");
     }
     return person;
   });

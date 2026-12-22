@@ -32,6 +32,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               name: person.name,
               rolle: rollenname(person.rolle),
               auftraege: darf(person.rolle, "auftraege"),
+              material: darf(person.rolle, "material"),
               mitarbeiter: darf(person.rolle, "mitarbeiter"),
             }
           }

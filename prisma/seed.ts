@@ -12,6 +12,7 @@ const tagVor = (tage: number) => {
 
 async function main() {
   await legeMitarbeiterAn();
+  await legeMaterialAn();
   await legeKundenAn();
 }
 
@@ -30,6 +31,25 @@ async function legeMitarbeiterAn() {
     ],
   });
   console.log("Beispiel-Mitarbeiter angelegt.");
+}
+
+async function legeMaterialAn() {
+  if ((await db.material.count()) > 0) {
+    console.log("Es ist schon Material vorhanden, keins angelegt.");
+    return;
+  }
+  // Preise in Cent, frei erfunden.
+  await db.material.createMany({
+    data: [
+      { bezeichnung: "Mantelleitung NYM-J 3x1,5", einheit: "m", einkaufspreis: 95, lagerbestand: 250 },
+      { bezeichnung: "Mantelleitung NYM-J 5x2,5", einheit: "m", einkaufspreis: 260, lagerbestand: 80 },
+      { bezeichnung: "Schuko-Steckdose, reinweiß", einheit: "Stück", einkaufspreis: 420, lagerbestand: 36 },
+      { bezeichnung: "Leitungsschutzschalter B16", einheit: "Stück", einkaufspreis: 380, lagerbestand: 24 },
+      { bezeichnung: "Unterputzdose, tief", einheit: "Stück", einkaufspreis: 65, lagerbestand: 120 },
+      { bezeichnung: "Verbindungsklemme, 3-fach", einheit: "Stück", einkaufspreis: 28, lagerbestand: 2 },
+    ],
+  });
+  console.log("Beispiel-Material angelegt.");
 }
 
 async function legeKundenAn() {

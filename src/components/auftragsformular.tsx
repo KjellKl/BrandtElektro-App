@@ -15,8 +15,8 @@ import {
   Textfeld,
   useFormular,
 } from "./felder";
-import { Kundenauswahl } from "./kundenauswahl";
 import { Kundenfelder } from "./kundenfelder";
+import { Suchauswahl } from "./suchauswahl";
 
 type Vorgaben = {
   auftragNr: number | null;
@@ -82,11 +82,21 @@ export function Auftragsformular({
             </button>
           </div>
         ) : (
-          <Kundenauswahl
-            kunden={kunden}
+          <Suchauswahl
+            feld="kundenNr"
+            label="Kunde suchen"
+            platzhalter="Name, Adresse oder Kundennummer"
+            eintraege={kunden.map((eintrag) => ({
+              nr: eintrag.kundenNr,
+              titel: eintrag.name,
+              zusatz: eintrag.adresse,
+              suchtext: formatKundenNr(eintrag.kundenNr),
+            }))}
+            neu={{ text: "Neuen Kunden anlegen", onNeu: setNeuerName }}
             fehler={fehler.kundenNr}
-            onWahl={setKunde}
-            onNeu={setNeuerName}
+            onWahl={(nr) =>
+              setKunde(kunden.find((eintrag) => eintrag.kundenNr === nr))
+            }
           />
         )}
       </section>

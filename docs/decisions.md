@@ -18,3 +18,11 @@
 | 2026-12-22 | **`stunden` am Einsatz ist zunächst die geplante Dauer** in Viertelstunden. F-003 ersetzt sie durch die tatsächliche. | Die SPEC.md kennt nur ein Feld. |
 | 2026-12-22 | **Qualifikation ist freiwillig, außer bei Monteuren.** Ohne Qualifikation lässt sich niemand einplanen. | Im Büro arbeitet nicht unbedingt jemand mit Handwerksausbildung. |
 | 2026-12-22 | **`notdienst` und `zuschlag_erlassen` fehlen am Einsatz noch.** | Sie kommen mit F-006, das sie braucht. |
+| 2026-12-22 | **F-003: Zusätzliches Feld `erfasst_am` am Einsatz**, das nicht in der SPEC.md steht. | Die tatsächlichen Stunden ersetzen die geplanten. Ohne das Feld wüsste niemand, welche von beiden dort stehen. |
+| 2026-12-22 | **Stunden trägt jeder für den eigenen Einsatz ein**, frühestens am Tag des Einsatzes. Inhaber und Planung dürfen das auch für andere. | Sonst bliebe ein Auftrag offen, wenn jemand krank wird. |
+| 2026-12-22 | **Erledigen dürfen Gesellen und Meister aus dem Team sowie Inhaber und Planung**, sobald alle Stunden da sind. Inhaber und Planung können es zurücknehmen, solange nicht abgerechnet ist. | Annahme, die SPEC.md sagt dazu nichts. |
+| 2026-12-22 | **Erfasste Einsätze lassen sich nicht mehr umplanen.** | Die Arbeit ist geleistet. |
+| 2026-12-22 | **BR1 prüft beim Planen nur, was eine Änderung neu verursacht.** | Hat der Geselle weniger Stunden erfasst als geplant, ließe sich der Auftrag sonst nicht mehr weiterplanen. |
+| 2026-12-22 | **Der Lagerbestand darf unter null fallen** und wird dann rot angezeigt. | Verbautes Material muss auf die Rechnung, auch wenn die Bestandszahl nicht stimmt. |
+| 2026-12-22 | **Preise liegen in ganzen Cent in der Datenbank.** Mengen haben höchstens zwei Nachkommastellen. | So entstehen beim Rechnen keine Rundungsfehler. |
+| 2026-12-22 | **Monteure sehen weder Preise noch Bestände.** Material pflegen Inhaber, Planung und Büro. | Rollen und Rechte in der SPEC.md. |

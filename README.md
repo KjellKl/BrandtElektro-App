@@ -21,6 +21,6 @@ Beim ersten Öffnen legst du den Inhaber an. Wer lieber mit erfundenen Beispield
 
 | Befehl | Wirkung |
 |---|---|
-| `npm run seed` | legt erfundene Mitarbeiter, Kunden und Aufträge an, jeweils nur, wenn noch keine da sind |
+| `npm run seed` | legt erfundene Mitarbeiter, Kunden, Aufträge und Materialien an, jeweils nur, wenn noch keine da sind |
 | `npm test` | führt die Tests aus |
 | `npm run typecheck` und `npm run lint` | prüfen den Code |

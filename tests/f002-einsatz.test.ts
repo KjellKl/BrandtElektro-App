@@ -233,6 +233,7 @@ describe("Plan ansehen", () => {
       "auftragsart",
       "beschreibung",
       "kunde",
+      "status",
     ]);
   });
 
@@ -303,12 +304,12 @@ describe("Mitarbeiter und Kunden", () => {
 
 describe("Rechte", () => {
   it.each([
-    ["Inhaber", { auftraege: true, ganzerPlan: true, planen: true, mitarbeiter: true }],
-    ["Planung", { auftraege: true, ganzerPlan: true, planen: true, mitarbeiter: false }],
-    ["Buero", { auftraege: true, ganzerPlan: true, planen: false, mitarbeiter: false }],
-    ["Monteur", { auftraege: false, ganzerPlan: false, planen: false, mitarbeiter: false }],
+    ["Inhaber", { auftraege: true, ganzerPlan: true, material: true, planen: true, mitarbeiter: true }],
+    ["Planung", { auftraege: true, ganzerPlan: true, material: true, planen: true, mitarbeiter: false }],
+    ["Buero", { auftraege: true, ganzerPlan: true, material: true, planen: false, mitarbeiter: false }],
+    ["Monteur", { auftraege: false, ganzerPlan: false, material: false, planen: false, mitarbeiter: false }],
   ] as const)("%s", (rolle, erwartet) => {
-    for (const recht of ["auftraege", "ganzerPlan", "planen", "mitarbeiter"] as const) {
+    for (const recht of ["auftraege", "ganzerPlan", "material", "planen", "mitarbeiter"] as const) {
       expect(darf(rolle, recht), recht).toBe(erwartet[recht]);
     }
   });
