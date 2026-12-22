@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/* Farben und Formen der App, siehe docs/decisions.md */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-stein: #ebe7df;
+  --color-stein-dunkel: #e0dbd0;
+  --color-flaeche: #fbfaf7;
+  --color-linie: #d8d2c6;
+  --color-rand: #8c867a;
+  --color-tinte: #23272b;
+  --color-tinte-leise: #5b5f61;
+  --color-kupfer: #c2511a;
+  --color-kupfer-dunkel: #9a3d10;
+  --color-kupfer-hell: #f8e3d6;
+  --color-fehler: #a61b2b;
+  --color-fehler-hell: #f9e1e2;
+  --color-blau: #1f4f73;
+  --color-blau-hell: #dce8f0;
+  --color-gruen: #2b5d3f;
+  --color-gruen-hell: #dcebdf;
+
+  --font-sans: var(--font-plex), system-ui, sans-serif;
+  --font-titel: var(--font-bricolage), var(--font-plex), sans-serif;
+
+  --radius-*: initial;
+  --radius-feld: 0.375rem;
+  --radius-karte: 0.625rem;
+  --shadow-karte: 0 1px 2px rgb(35 39 43 / 0.06);
+  --shadow-liste: 0 8px 24px rgb(35 39 43 / 0.14);
+}
+
+@layer base {
+  body {
+    @apply bg-stein font-sans text-tinte antialiased;
+  }
+  h1,
+  h2 {
+    @apply font-titel text-balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-kupfer);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .karte {
+    @apply rounded-karte border border-linie bg-flaeche shadow-karte;
+  }
+  .feld {
+    @apply block min-h-11 w-full rounded-feld border border-rand bg-white px-3 py-2 text-base placeholder:text-tinte-leise aria-invalid:border-fehler;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium;
+  }
+  .knopf {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-feld px-4 text-base font-medium transition-colors disabled:opacity-60;
+  }
+  .knopf-haupt {
+    @apply bg-kupfer text-white hover:bg-kupfer-dunkel;
+  }
+  .knopf-neben {
+    @apply border border-rand bg-flaeche hover:bg-stein;
+  }
+  .textlink {
+    @apply font-medium text-kupfer-dunkel underline decoration-kupfer/40 underline-offset-4 hover:decoration-kupfer;
+  }
+  .titel {
+    @apply text-4xl font-semibold tracking-tight sm:text-5xl;
+  }
+  .kopfzelle {
+    @apply px-5 py-3 text-left text-sm font-medium text-tinte-leise;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

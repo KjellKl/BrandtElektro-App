@@ -1,0 +1,38 @@
+// Kalendertage (Eingang, Fälligkeit, Kunde seit) liegen als Mitternacht UTC in der Datenbank
+// und werden auch in UTC ausgegeben. So verschiebt sich kein Tag durch Zeitzonen.
+
+const tagFormat = new Intl.DateTimeFormat("de-DE", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+const zeitpunktFormat = new Intl.DateTimeFormat("de-DE", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Europe/Berlin",
+});
+
+export const formatTag = (datum: Date) => tagFormat.format(datum);
+export const formatZeitpunkt = (datum: Date) => zeitpunktFormat.format(datum);
+
+/** Kalendertag als JJJJ-MM-TT, passend für Datumsfelder. */
+export const tagAlsText = (datum: Date) => datum.toISOString().slice(0, 10);
+
+/** Der heutige Tag in Deutschland als JJJJ-MM-TT. */
+export function heute(jetzt = new Date()): string {
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Berlin",
+  }).format(jetzt);
+}
+
+export const formatAuftragNr = (nr: number) =>
+  `A-${String(nr).padStart(4, "0")}`;
+export const formatKundenNr = (nr: number) =>
+  `K-${String(nr).padStart(4, "0")}`;
+
+/** Liest eine Nummer aus der Adresszeile. Alles außer einer positiven ganzen Zahl ergibt null. */
+export function leseNummer(wert: string | undefined): number | null {
+  return wert && /^[1-9]\d{0,8}$/.test(wert) ? Number(wert) : null;
+}

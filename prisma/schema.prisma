@@ -1,0 +1,60 @@
+// Datenmodell nach SPEC.md. Es wächst mit jedem Feature, Änderungen immer als Migration.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Kundentyp {
+  Privat
+  Firma
+}
+
+enum Auftragsart {
+  Installation
+  Reparatur
+  Notdienst
+  Wartung
+}
+
+enum Auftragsstatus {
+  offen
+  eingeplant
+  erledigt
+  abgerechnet
+}
+
+model Kunde {
+  kundenNr   Int       @id @default(autoincrement()) @map("kunden_nr")
+  name       String
+  adresse    String
+  kundentyp  Kundentyp
+  stammkunde Boolean   @default(false)
+  kundeSeit  DateTime  @map("kunde_seit")
+  auftraege  Auftrag[]
+
+  @@map("kunde")
+}
+
+model Auftrag {
+  auftragNr     Int            @id @default(autoincrement()) @map("auftrag_nr")
+  auftragsart   Auftragsart
+  beschreibung  String
+  eingegangenAm DateTime       @map("eingegangen_am")
+  faelligAm     DateTime?      @map("faellig_am")
+  termin        DateTime?
+  protokoll     String?
+  status        Auftragsstatus @default(offen)
+
+  // R1: Jeder Auftrag gehört zu genau einem Kunden.
+  kundenNr Int   @map("kunden_nr")
+  kunde    Kunde @relation(fields: [kundenNr], references: [kundenNr], onDelete: Restrict)
+
+  @@index([kundenNr])
+  @@index([status])
+  @@map("auftrag")
+}
