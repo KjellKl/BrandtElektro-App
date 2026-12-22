@@ -6,6 +6,7 @@ import {
   HardHat,
   LogOut,
   Package,
+  ReceiptText,
   Users,
   Zap,
 } from "lucide-react";
@@ -24,6 +25,7 @@ type Person = {
 const PUNKTE = [
   { href: "/plan", name: "Plan", Icon: CalendarDays, sichtbar: () => true },
   { href: "/auftraege", name: "Aufträge", Icon: ClipboardList, sichtbar: (p: Person) => p.auftraege },
+  { href: "/rechnungen", name: "Rechnungen", Icon: ReceiptText, sichtbar: (p: Person) => p.auftraege },
   { href: "/kunden", name: "Kunden", Icon: Users, sichtbar: (p: Person) => p.auftraege },
   { href: "/material", name: "Material", Icon: Package, sichtbar: (p: Person) => p.material },
   { href: "/mitarbeiter", name: "Mitarbeiter", Icon: HardHat, sichtbar: (p: Person) => p.mitarbeiter },

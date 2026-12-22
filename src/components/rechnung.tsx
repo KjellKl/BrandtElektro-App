@@ -11,6 +11,7 @@ import { darf } from "@/lib/rechte";
 import { formatWochentag } from "@/lib/woche";
 import { Angabe } from "./anzeige";
 import { ErlassKnopf } from "./rechnungsknopf";
+import { RechnungsstatusBadge } from "./zahlungsbereich";
 
 /** Positionen mit Summe, gleich in Vorschau und fertiger Rechnung. */
 export function Positionstabelle({
@@ -160,11 +161,14 @@ export function Rechnungsbereich({
         )}
         {rechnung ? (
           <>
-            <dl className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            <dl className="grid gap-5 sm:grid-cols-3">
               <Angabe name="Betrag">
                 <span className="text-2xl font-semibold">
                   {formatEuro(rechnung.betrag)}
                 </span>
+              </Angabe>
+              <Angabe name="Status">
+                <RechnungsstatusBadge status={rechnung.status} />
               </Angabe>
               <Angabe name="Nummer">{formatRechnungsNr(rechnung.rechnungsNr)}</Angabe>
               <Angabe name="Rechnungsdatum">{formatTag(rechnung.rechnungsdatum)}</Angabe>
@@ -177,7 +181,7 @@ export function Rechnungsbereich({
             </dl>
             <Link href={ziel} className="knopf knopf-neben">
               <ReceiptText aria-hidden className="size-5" />
-              Ansehen und drucken
+              Rechnung öffnen
             </Link>
           </>
         ) : darf(rolle, "abrechnen") ? (

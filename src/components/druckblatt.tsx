@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Auftragsart } from "@/lib/auswahl";
 
-/** Das gemeinsame Blatt für Angebot und Rechnung. */
+/** Das gemeinsame Blatt für Angebot, Rechnung und Mahnung. */
 export function Druckblatt({
   empfaenger,
   angaben,
@@ -12,7 +12,7 @@ export function Druckblatt({
   empfaenger: { name: string; adresse: string };
   angaben: [name: string, wert: string][];
   titel: string;
-  auftrag: { auftragsart: Auftragsart; beschreibung: string };
+  auftrag?: { auftragsart: Auftragsart; beschreibung: string };
   children: ReactNode;
 }) {
   return (
@@ -34,8 +34,12 @@ export function Druckblatt({
         </dl>
       </div>
       <h1 className="mt-14 text-3xl font-semibold tabular-nums">{titel}</h1>
-      <h2 className="mt-8 text-lg font-semibold">{auftrag.auftragsart}</h2>
-      <p className="mt-1 whitespace-pre-line">{auftrag.beschreibung}</p>
+      {auftrag && (
+        <>
+          <h2 className="mt-8 text-lg font-semibold">{auftrag.auftragsart}</h2>
+          <p className="mt-1 whitespace-pre-line">{auftrag.beschreibung}</p>
+        </>
+      )}
       {children}
     </article>
   );

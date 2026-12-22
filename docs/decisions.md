@@ -51,3 +51,8 @@
 | 2026-12-22 | **Die 20 % gelten auf den Materialpreis mit Aufschlag** und stehen als eigene Zeile auf der Rechnung. | So festgelegt, die SPEC.md lässt es offen. |
 | 2026-12-22 | **Ohne Entscheidung des Inhabers entsteht bei einem Rabattfall keine Rechnung.** Sie steht im zusätzlichen Feld `rabatt_entscheidung` am Auftrag, das nicht in der SPEC.md vorkommt. | Eine Rechnung lässt sich nicht mehr ändern, ein vergessener Rabatt also nicht nachtragen. |
 | 2026-12-22 | **Die Entscheidung verfällt**, wenn der Auftrag wieder geöffnet wird oder einen anderen Kunden bekommt. | Sie galt für dieses Material und diesen Kunden. |
+| 2026-12-22 | **F-008: Die 21, 35 und 49 Tage aus BR5 zählen ab dem Rechnungsdatum.** | So festgelegt. Die 1. Mahnung kommt damit eine Woche nach Ablauf des Zahlungsziels. |
+| 2026-12-22 | **Die App verschickt keine Mahnungen.** Das Büro druckt sie und bestätigt den Versand, den Anwalt hält die App nur fest. | So mahnt niemand, wenn das Geld gerade eingegangen ist. |
+| 2026-12-22 | **Keine Stufe wird übersprungen**, zwischen zwei Schritten liegen mindestens 14 Tage. | Der Kunde soll auch nach einer späten Mahnung Zeit zum Zahlen haben. |
+| 2026-12-22 | **Auf der Mahnung stehen 7 Tage Zahlungsfrist**, keine Gebühren und keine Zinsen. | Die SPEC.md nennt dazu nichts. |
+| 2026-12-22 | **Zusätzliche Datumsfelder an der Rechnung** für jeden Mahnschritt und die Zahlung, die nicht in der SPEC.md stehen. Der Status folgt aus ihnen. Teilzahlungen gibt es nicht. | Für die Fristen und zum Zurücknehmen muss die App wissen, wann was passiert ist. |

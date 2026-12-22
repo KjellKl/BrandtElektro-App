@@ -12,6 +12,7 @@ import {
   Zuschlagsbereich,
 } from "@/components/rechnung";
 import { RechnungErstellenKnopf } from "@/components/rechnungsknopf";
+import { Zahlungsbereich } from "@/components/zahlungsbereich";
 import { findeAuftrag } from "@/lib/auftraege";
 import { db } from "@/lib/db";
 import {
@@ -62,6 +63,7 @@ export default async function RechnungSeite({
           {zurueck}
           <DruckenKnopf />
         </div>
+        <Zahlungsbereich rechnung={rechnung} rolle={person.rolle} />
         <Druckblatt
           empfaenger={{ name: rechnung.kundenname, adresse: rechnung.kundenadresse }}
           angaben={[

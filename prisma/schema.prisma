@@ -170,22 +170,39 @@ model Stundensatz {
   @@map("stundensatz")
 }
 
-// R5: höchstens eine Rechnung je Auftrag. status folgt mit F-008.
+// R5: höchstens eine Rechnung je Auftrag.
 // Name, Adresse und Positionen sind Kopien, damit sich eine erstellte Rechnung nie mehr ändert.
 model Rechnung {
-  rechnungsNr    Int                 @id @default(autoincrement()) @map("rechnungs_nr")
+  rechnungsNr    Int      @id @default(autoincrement()) @map("rechnungs_nr")
   rechnungsdatum DateTime
-  faelligAm      DateTime            @map("faellig_am")
+  faelligAm      DateTime @map("faellig_am")
   betrag         Int // in Cent, Summe der Positionen
   kundenname     String
   kundenadresse  String
-  rabattGewaehrt Boolean             @default(false) @map("rabatt_gewaehrt") // BR2
-  positionen     Rechnungsposition[]
+  rabattGewaehrt Boolean  @default(false) @map("rabatt_gewaehrt") // BR2
+
+  // BR5: Der Status folgt aus den Tagen darunter und wird immer zusammen mit ihnen gespeichert.
+  status     Rechnungsstatus @default(offen)
+  mahnung1Am DateTime?       @map("mahnung1_am")
+  mahnung2Am DateTime?       @map("mahnung2_am")
+  anwaltAm   DateTime?       @map("anwalt_am")
+  bezahltAm  DateTime?       @map("bezahlt_am")
+
+  positionen Rechnungsposition[]
 
   auftragNr Int     @unique @map("auftrag_nr")
   auftrag   Auftrag @relation(fields: [auftragNr], references: [auftragNr], onDelete: Restrict)
 
   @@map("rechnung")
+}
+
+// Mahnung1 steht für „1. Mahnung“, Namen dürfen in Prisma nicht mit einer Ziffer beginnen.
+enum Rechnungsstatus {
+  offen
+  Mahnung1
+  Mahnung2
+  Anwalt
+  bezahlt
 }
 
 enum Positionsart {
