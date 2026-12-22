@@ -1,0 +1,47 @@
+# Alles, was auf dem Server läuft. Anleitung in docs/betrieb.md.
+name: brandt
+
+x-gemeinsam: &gemeinsam
+  restart: unless-stopped
+  logging:
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  app:
+    <<: *gemeinsam
+    build: .
+    image: brandt-app
+    volumes:
+      - daten:/daten
+      - ./sicherungen:/sicherungen
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/anmelden').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      start_period: 60s
+
+  # Sichert jede Nacht die Datenbank in den Ordner sicherungen.
+  sicherung:
+    <<: *gemeinsam
+    image: brandt-app
+    command: ["node_modules/.bin/tsx", "scripts/sicherung.ts", "taeglich"]
+    init: true
+    depends_on:
+      app: { condition: service_healthy }
+    volumes:
+      - daten:/daten
+      - ./sicherungen:/sicherungen
+
+  # Der einzige Teil, der aus dem Internet erreichbar ist.
+  caddy:
+    <<: *gemeinsam
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    environment:
+      ADRESSE: ${ADRESSE:?Trag in der Datei .env die Adresse ein, z. B. ADRESSE=app.example.de}
+    depends_on: [app]
+    volumes:
+      - ./betrieb/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+
+volumes:
+  daten:
+  caddy:

@@ -17,6 +17,8 @@ Beim ersten Öffnen legst du den Inhaber an und wählst sein Passwort. Allen and
 
 Wer lieber mit erfundenen Beispieldaten beginnt, führt vorher `npm run seed` aus. Danach meldest du dich zum Beispiel als „Ina Inhaber“, „Paul Planer“, „Bea Büro“ oder „Gero Geselle“ an, das Passwort ist immer `kabel-dose-lampe`.
 
+So gestartet ist die App nur auf dem eigenen Rechner erreichbar. Wie sie auf einen Server kommt, damit alle sie auch vom Handy nutzen können, steht in [docs/betrieb.md](docs/betrieb.md).
+
 ## Weitere Befehle
 
 | Befehl | Wirkung |

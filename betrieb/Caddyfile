@@ -1,0 +1,9 @@
+# Nimmt Anfragen aus dem Internet an und verschlüsselt sie. Das Zertifikat holt sich Caddy selbst.
+{$ADRESSE} {
+	encode
+	header Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 2MB
+	}
+	reverse_proxy app:3000
+}

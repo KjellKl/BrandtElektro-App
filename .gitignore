@@ -40,6 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# Datensicherungen vom Server
+/sicherungen
+
 # Datenbank und erzeugter Datenbank-Client
 *.db
 *.db-journal
