@@ -28,6 +28,20 @@ enum Auftragsstatus {
   abgerechnet
 }
 
+enum Qualifikation {
+  Lehrling
+  Geselle
+  Meister
+}
+
+// Buero steht für die Rolle „Büro“, Umlaute sind in Prisma-Namen nicht erlaubt.
+enum Rolle {
+  Inhaber
+  Planung
+  Buero
+  Monteur
+}
+
 model Kunde {
   kundenNr   Int       @id @default(autoincrement()) @map("kunden_nr")
   name       String
@@ -54,7 +68,37 @@ model Auftrag {
   kundenNr Int   @map("kunden_nr")
   kunde    Kunde @relation(fields: [kundenNr], references: [kundenNr], onDelete: Restrict)
 
+  einsaetze Einsatz[]
+
   @@index([kundenNr])
   @@index([status])
   @@map("auftrag")
+}
+
+model Mitarbeiter {
+  mitarbeiterNr Int            @id @default(autoincrement()) @map("mitarbeiter_nr")
+  name          String
+  // Leer bei Personen ohne handwerkliche Ausbildung, z. B. im Büro. Sie lassen sich nicht einplanen.
+  qualifikation Qualifikation?
+  rolle         Rolle
+  einsaetze     Einsatz[]
+
+  @@map("mitarbeiter")
+}
+
+// R2: Ein Einsatz ist eine Person bei einem Auftrag zu einer Zeit.
+model Einsatz {
+  einsatzId Int      @id @default(autoincrement()) @map("einsatz_id")
+  datum     DateTime
+  beginn    String // Uhrzeit als HH:MM
+  stunden   Float
+
+  auftragNr     Int         @map("auftrag_nr")
+  auftrag       Auftrag     @relation(fields: [auftragNr], references: [auftragNr], onDelete: Restrict)
+  mitarbeiterNr Int         @map("mitarbeiter_nr")
+  mitarbeiter   Mitarbeiter @relation(fields: [mitarbeiterNr], references: [mitarbeiterNr], onDelete: Restrict)
+
+  @@index([auftragNr])
+  @@index([mitarbeiterNr, datum])
+  @@map("einsatz")
 }

@@ -1,20 +1,22 @@
 "use client";
 
-import Link from "next/link";
-import {
-  type InputHTMLAttributes,
-  type ReactNode,
-  startTransition,
-  useActionState,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import { type Formularstand, speichereAuftrag } from "@/app/auftraege/aktionen";
-import { AUFTRAGSARTEN, type Auftragsart, KUNDENTYPEN } from "@/lib/auswahl";
+import { useState } from "react";
+import { speichereAuftrag } from "@/app/auftraege/aktionen";
+import { AUFTRAGSARTEN, type Auftragsart } from "@/lib/auswahl";
 import { formatKundenNr } from "@/lib/format";
 import type { KundeZurAuswahl } from "@/lib/kunden";
-import { Fehlertext, Kundenauswahl, Pflicht } from "./kundenauswahl";
+import {
+  Auswahlknoepfe,
+  Fehlertext,
+  fehlerbezug,
+  Formularfuss,
+  Meldung,
+  Pflicht,
+  Textfeld,
+  useFormular,
+} from "./felder";
+import { Kundenauswahl } from "./kundenauswahl";
+import { Kundenfelder } from "./kundenfelder";
 
 type Vorgaben = {
   auftragNr: number | null;
@@ -36,40 +38,16 @@ export function Auftragsformular({
   heute: string;
   abbrechen: string;
 }) {
-  const [{ fehler, meldung }, aktion, speichert] = useActionState<
-    Formularstand,
-    FormData
-  >(speichereAuftrag.bind(null, vorgaben.auftragNr), { fehler: {} });
-  const formular = useRef<HTMLFormElement>(null);
+  const { fehler, meldung, speichert, formular } = useFormular(
+    speichereAuftrag.bind(null, vorgaben.auftragNr),
+  );
   const [kunde, setKunde] = useState(vorgaben.kunde);
   // Name des neuen Kunden. null heißt: Es wird ein bestehender Kunde gesucht.
   const [neuerName, setNeuerName] = useState<string | null>(null);
 
-  // Nach einem Fehler springt die Eingabe zum ersten betroffenen Feld.
-  useEffect(() => {
-    formular.current
-      ?.querySelector<HTMLElement>("[aria-invalid=true]")
-      ?.focus();
-  }, [fehler]);
-
   return (
-    <form
-      ref={formular}
-      action={aktion}
-      noValidate
-      onSubmit={(ereignis) => {
-        // Von Hand abgeschickt, weil React das Formular sonst danach leert.
-        ereignis.preventDefault();
-        const daten = new FormData(ereignis.currentTarget);
-        startTransition(() => aktion(daten));
-      }}
-      className="max-w-3xl space-y-6"
-    >
-      {meldung && (
-        <p role="alert" className="rounded-karte bg-fehler-hell px-5 py-4 text-fehler">
-          {meldung}
-        </p>
-      )}
+    <form {...formular} className="max-w-3xl space-y-6">
+      <Meldung text={meldung} />
 
       <section className="karte p-5 sm:p-8">
         <h2 className="mb-5 text-2xl font-semibold">Kunde</h2>
@@ -80,22 +58,11 @@ export function Auftragsformular({
         />
         {neuerName !== null ? (
           <div className="space-y-5">
-            <Textfeld feld="name" label="Name" defaultValue={neuerName} autoFocus pflicht fehler={fehler} />
-            <Textfeld
-              feld="adresse"
-              label="Adresse"
-              placeholder="Straße, Hausnummer, PLZ, Ort"
-              pflicht
+            <Kundenfelder
+              vorgaben={{ name: neuerName, kundeSeit: heute }}
               fehler={fehler}
+              autoFocus
             />
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Auswahlknoepfe feld="kundentyp" label="Kundentyp" werte={KUNDENTYPEN} fehler={fehler} />
-              <Textfeld feld="kundeSeit" label="Kunde seit" type="date" defaultValue={heute} pflicht fehler={fehler} />
-            </div>
-            <label className="flex min-h-11 w-fit items-center gap-3">
-              <input type="checkbox" name="stammkunde" className="size-5 accent-kupfer" />
-              Stammkunde
-            </label>
             <button type="button" onClick={() => setNeuerName(null)} className="textlink">
               Doch einen bestehenden Kunden wählen
             </button>
@@ -168,96 +135,11 @@ export function Auftragsformular({
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={speichert} className="knopf knopf-haupt">
-          {speichert ? "Wird gespeichert …" : "Auftrag speichern"}
-        </button>
-        <Link href={abbrechen} className="knopf knopf-neben">
-          Abbrechen
-        </Link>
-        <p className="text-sm text-tinte-leise">
-          <Pflicht /> Pflichtfeld
-        </p>
-      </div>
-    </form>
-  );
-}
-
-type Fehler = Formularstand["fehler"];
-
-const fehlerbezug = (feld: string, fehler: Fehler) =>
-  fehler[feld]
-    ? { "aria-invalid": true, "aria-describedby": `${feld}-fehler` }
-    : {};
-
-function Textfeld({
-  feld,
-  label,
-  pflicht = false,
-  fehler,
-  ...rest
-}: {
-  feld: string;
-  label: string;
-  pflicht?: boolean;
-  fehler: Fehler;
-} & InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <div>
-      <label htmlFor={feld} className="label">
-        {label} {pflicht && <Pflicht />}
-      </label>
-      <input
-        id={feld}
-        name={feld}
-        autoComplete="off"
-        aria-required={pflicht}
-        className="feld tabular-nums"
-        {...fehlerbezug(feld, fehler)}
-        {...rest}
+      <Formularfuss
+        speichert={speichert}
+        text="Auftrag speichern"
+        abbrechen={abbrechen}
       />
-      <Fehlertext feld={feld} text={fehler[feld]} />
-    </div>
-  );
-}
-
-function Auswahlknoepfe({
-  feld,
-  label,
-  werte,
-  gewaehlt,
-  fehler,
-}: {
-  feld: string;
-  label: ReactNode;
-  werte: readonly string[];
-  gewaehlt?: string;
-  fehler: Fehler;
-}) {
-  return (
-    <fieldset>
-      <legend className="label">
-        {label} <Pflicht />
-      </legend>
-      <div className="flex flex-wrap gap-2">
-        {werte.map((wert) => (
-          <label
-            key={wert}
-            className="flex min-h-11 cursor-pointer items-center rounded-feld border border-rand bg-white px-4 transition-colors hover:bg-stein has-checked:border-kupfer has-checked:bg-kupfer-hell has-checked:font-medium has-checked:text-kupfer-dunkel has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-kupfer has-aria-invalid:border-fehler"
-          >
-            <input
-              type="radio"
-              name={feld}
-              value={wert}
-              defaultChecked={wert === gewaehlt}
-              className="sr-only"
-              {...fehlerbezug(feld, fehler)}
-            />
-            {wert}
-          </label>
-        ))}
-      </div>
-      <Fehlertext feld={feld} text={fehler[feld]} />
-    </fieldset>
+    </form>
   );
 }

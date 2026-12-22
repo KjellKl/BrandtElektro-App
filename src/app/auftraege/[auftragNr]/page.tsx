@@ -1,10 +1,12 @@
-import { CircleCheck, Pencil } from "lucide-react";
+import { CalendarPlus, CircleCheck, Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Angabe, Faelligkeit, StatusBadge } from "@/components/anzeige";
+import { Einsatzliste } from "@/components/einsatzliste";
 import { findeAuftrag } from "@/lib/auftraege";
 import { db } from "@/lib/db";
+import { ladeEinsaetze, nachTeams } from "@/lib/einsaetze";
 import {
   formatAuftragNr,
   formatKundenNr,
@@ -12,6 +14,8 @@ import {
   formatZeitpunkt,
   leseNummer,
 } from "@/lib/format";
+import { darf } from "@/lib/rechte";
+import { verlangeAnmeldung } from "@/lib/sitzung";
 
 export async function generateMetadata({
   params,
@@ -24,10 +28,17 @@ export default async function AuftragSeite({
   params,
   searchParams,
 }: PageProps<"/auftraege/[auftragNr]">) {
+  const person = await verlangeAnmeldung("auftraege");
   const nummer = leseNummer((await params).auftragNr);
   const auftrag = nummer && (await findeAuftrag(db, nummer));
   if (!auftrag) notFound();
   const { kunde } = auftrag;
+  const einsaetze = nachTeams(
+    await ladeEinsaetze(db, { auftragNr: auftrag.auftragNr }),
+  );
+  const planbar =
+    darf(person.rolle, "planen") &&
+    (auftrag.status === "offen" || auftrag.status === "eingeplant");
 
   return (
     <>
@@ -47,13 +58,24 @@ export default async function AuftragSeite({
           </h1>
           <StatusBadge status={auftrag.status} />
         </div>
-        <Link
-          href={`/auftraege/${auftrag.auftragNr}/bearbeiten`}
-          className="knopf knopf-neben"
-        >
-          <Pencil aria-hidden className="size-4" />
-          Bearbeiten
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            href={`/auftraege/${auftrag.auftragNr}/bearbeiten`}
+            className="knopf knopf-neben"
+          >
+            <Pencil aria-hidden className="size-4" />
+            Bearbeiten
+          </Link>
+          {planbar && (
+            <Link
+              href={`/plan/neu?auftrag=${auftrag.auftragNr}`}
+              className="knopf knopf-haupt"
+            >
+              <CalendarPlus aria-hidden className="size-5" />
+              Einplanen
+            </Link>
+          )}
+        </div>
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
@@ -102,6 +124,20 @@ export default async function AuftragSeite({
           </p>
         </section>
       </div>
+
+      {einsaetze.length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-4 text-2xl font-semibold">Einsätze</h2>
+          <Einsatzliste
+            einsaetze={einsaetze}
+            ziel={
+              planbar ? (einsatz) => `/plan/${einsatz.einsatzId}` : undefined
+            }
+            mitTag
+            mitAuftrag={false}
+          />
+        </section>
+      )}
     </>
   );
 }

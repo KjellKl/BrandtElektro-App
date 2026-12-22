@@ -9,3 +9,12 @@
 | 2026-12-22 | **Status, Termin und Protokoll sind nur sichtbar, nicht von Hand änderbar.** | Sie ergeben sich aus späteren Abläufen wie Planung und Abrechnung. |
 | 2026-12-22 | **Kein Löschen von Kunden und Aufträgen.** | Die SPEC.md sieht es nicht vor. |
 | 2026-12-22 | **Die Suche läuft in der App statt in der Datenbank.** | SQLite unterscheidet bei Umlauten Groß- und Kleinschreibung, „ökohof“ fände „Ökohof“ nicht. |
+| 2026-12-22 | **F-002: Anmeldung ohne Passwort.** Man wählt seinen Namen aus. Beim ersten Start legt sich der Inhaber selbst an. Vor dem Einsatz im Betrieb durch eine echte Anmeldung ersetzen (`src/lib/sitzung.ts`). | Reicht, um die Rollen auf dem eigenen Rechner auszuprobieren. |
+| 2026-12-22 | **Rechte:** Inhaber und Planung planen, das Büro sieht den Plan nur an. Aufträge und Kunden bearbeiten Inhaber, Planung und Büro. Mitarbeiter pflegt nur der Inhaber. Geprüft wird beim Öffnen jeder Seite und bei jedem Speichern. | Rollen und Rechte sowie W2 in der SPEC.md. |
+| 2026-12-22 | **Monteure sehen nur eigene Einsätze** mit Zeit, Kundenname, Adresse und Aufgabe. | Der Name gehört zum Einsatzort, sonst findet man die Klingel nicht. |
+| 2026-12-22 | **BR1, „zur selben Zeit“:** Ein Geselle oder Meister muss die ganze Zeit des Lehrlings abdecken, mehrere dürfen sich lückenlos abwechseln. Die Regel gilt auch beim Umplanen, Absagen und beim Ändern einer Qualifikation. | Sonst wäre der Lehrling zeitweise doch allein. |
+| 2026-12-22 | **Niemand ist gleichzeitig auf zwei Einsätzen.** | Annahme, die SPEC.md sagt dazu nichts. |
+| 2026-12-22 | **Status und Termin folgen aus den Einsätzen.** Mit dem ersten Einsatz wird ein Auftrag „eingeplant“, ohne Einsätze wieder „offen“. Der Termin ist der Beginn des frühesten Einsatzes. | So können sich Plan und Auftrag nicht widersprechen. |
+| 2026-12-22 | **`stunden` am Einsatz ist zunächst die geplante Dauer** in Viertelstunden. F-003 ersetzt sie durch die tatsächliche. | Die SPEC.md kennt nur ein Feld. |
+| 2026-12-22 | **Qualifikation ist freiwillig, außer bei Monteuren.** Ohne Qualifikation lässt sich niemand einplanen. | Im Büro arbeitet nicht unbedingt jemand mit Handwerksausbildung. |
+| 2026-12-22 | **`notdienst` und `zuschlag_erlassen` fehlen am Einsatz noch.** | Sie kommen mit F-006, das sie braucht. |

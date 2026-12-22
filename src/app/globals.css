@@ -68,6 +68,9 @@
   .knopf-neben {
     @apply border border-rand bg-flaeche hover:bg-stein;
   }
+  .wahlknopf {
+    @apply flex min-h-11 cursor-pointer items-center gap-2 rounded-feld border border-rand bg-white px-4 transition-colors hover:bg-stein has-checked:border-kupfer has-checked:bg-kupfer-hell has-checked:text-kupfer-dunkel has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-kupfer has-aria-invalid:border-fehler;
+  }
   .textlink {
     @apply font-medium text-kupfer-dunkel underline decoration-kupfer/40 underline-offset-4 hover:decoration-kupfer;
   }

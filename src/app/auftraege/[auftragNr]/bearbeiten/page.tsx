@@ -5,12 +5,14 @@ import { findeAuftrag } from "@/lib/auftraege";
 import { db } from "@/lib/db";
 import { formatAuftragNr, heute, leseNummer, tagAlsText } from "@/lib/format";
 import { kundenZurAuswahl } from "@/lib/kunden";
+import { verlangeAnmeldung } from "@/lib/sitzung";
 
 export const metadata: Metadata = { title: "Auftrag bearbeiten" };
 
 export default async function AuftragBearbeitenSeite({
   params,
 }: PageProps<"/auftraege/[auftragNr]/bearbeiten">) {
+  await verlangeAnmeldung("auftraege");
   const nummer = leseNummer((await params).auftragNr);
   const auftrag = nummer && (await findeAuftrag(db, nummer));
   if (!auftrag) notFound();

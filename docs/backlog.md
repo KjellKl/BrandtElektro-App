@@ -9,7 +9,7 @@ Grundlage ist `SPEC.md`. Jedes Feature ist ein Ablauf, den eine Person in der Ap
 | ID | Name | Phase | Status | BR/Entitäten |
 |---|---|---|---|---|
 | F-001 | Auftrag für einen Kunden erfassen und wiederfinden | 1 | fertig | Kunde, Auftrag (R1) |
-| F-002 | Einsatz planen und sehen, wer wann wo ist | 1 | offen | BR1; Mitarbeiter, Einsatz, Auftrag (R2) |
+| F-002 | Einsatz planen und sehen, wer wann wo ist | 1 | fertig | BR1; Mitarbeiter, Einsatz, Auftrag (R2) |
 | F-003 | Eigenen Einsatz als Monteur ansehen, Stunden und Material erfassen, Auftrag erledigen | 1 | offen | Einsatz, Material, Materialverbrauch, Auftrag (R2, R3) |
 | F-004 | Angebot erstellen, beide Unterschriften festhalten und Arbeit freigeben | 1 | offen | BR4; Angebot, Auftrag (R4) |
 | F-005 | Erledigten Auftrag abrechnen | 1 | offen | Rechengrundlage; Rechnung, Auftrag, Einsatz, Materialverbrauch (R5) |

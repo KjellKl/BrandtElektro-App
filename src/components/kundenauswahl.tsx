@@ -5,6 +5,7 @@ import { type KeyboardEvent, useState } from "react";
 import { formatKundenNr } from "@/lib/format";
 import type { KundeZurAuswahl } from "@/lib/kunden";
 import { passtZurSuche } from "@/lib/suche";
+import { Fehlertext, Pflicht } from "./felder";
 
 const HOECHSTENS = 6;
 
@@ -122,22 +123,5 @@ export function Kundenauswahl({
         </ul>
       )}
     </div>
-  );
-}
-
-export function Pflicht() {
-  return (
-    <span aria-hidden className="text-fehler">
-      *
-    </span>
-  );
-}
-
-export function Fehlertext({ feld, text }: { feld: string; text?: string }) {
-  if (!text) return null;
-  return (
-    <p id={`${feld}-fehler`} className="mt-1.5 text-sm font-medium text-fehler">
-      {text}
-    </p>
   );
 }

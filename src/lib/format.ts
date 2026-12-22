@@ -1,5 +1,6 @@
 // Kalendertage (Eingang, Fälligkeit, Kunde seit) liegen als Mitternacht UTC in der Datenbank
 // und werden auch in UTC ausgegeben. So verschiebt sich kein Tag durch Zeitzonen.
+// Für den Termin eines Auftrags gilt dasselbe: 08:00 Uhr vor Ort liegt als 08:00 UTC in der Datenbank.
 
 const tagFormat = new Intl.DateTimeFormat("de-DE", {
   day: "2-digit",
@@ -11,7 +12,7 @@ const tagFormat = new Intl.DateTimeFormat("de-DE", {
 const zeitpunktFormat = new Intl.DateTimeFormat("de-DE", {
   dateStyle: "medium",
   timeStyle: "short",
-  timeZone: "Europe/Berlin",
+  timeZone: "UTC",
 });
 
 export const formatTag = (datum: Date) => tagFormat.format(datum);

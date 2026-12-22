@@ -1,15 +1,7 @@
 import { z } from "zod";
-import { AUFTRAGSARTEN, KUNDENTYPEN } from "./auswahl";
-
-const tag = (meldung: string) =>
-  z.iso.date(meldung).transform((text) => new Date(`${text}T00:00:00Z`));
-
-const pflichttext = (meldung: string, max: number) =>
-  z
-    .string(meldung)
-    .trim()
-    .min(1, meldung)
-    .max(max, `Bitte höchstens ${max} Zeichen eingeben.`);
+import { AUFTRAGSARTEN } from "./auswahl";
+import { type Feldfehler, pflichttext, sammleFehler, tag } from "./eingabe";
+import { kundendaten } from "./kunde-eingabe";
 
 const auftragFelder = z.object({
   auftragsart: z.enum(AUFTRAGSARTEN, "Bitte eine Auftragsart wählen."),
@@ -29,26 +21,15 @@ const bestehenderKunde = z.object({
     .positive("Bitte einen Kunden auswählen."),
 });
 
-const neuerKunde = z.object({
-  kundeModus: z.literal("neu"),
-  name: pflichttext("Bitte den Namen des Kunden angeben.", 200),
-  adresse: pflichttext("Bitte die Adresse angeben.", 300),
-  kundentyp: z.enum(KUNDENTYPEN, "Bitte Privat oder Firma wählen."),
-  stammkunde: z.preprocess((wert) => wert === "on", z.boolean()),
-  kundeSeit: tag("Bitte angeben, seit wann die Person Kunde ist."),
-});
-
 const kundeFelder = z.discriminatedUnion("kundeModus", [
   bestehenderKunde,
-  neuerKunde,
+  kundendaten.extend({ kundeModus: z.literal("neu") }),
 ]);
 
 export type AuftragEingabe = {
   auftrag: z.output<typeof auftragFelder>;
   kunde: z.output<typeof kundeFelder>;
 };
-
-export type Feldfehler = Record<string, string>;
 
 export type Pruefergebnis =
   | { ok: true; eingabe: AuftragEingabe }
@@ -59,12 +40,7 @@ export function pruefeAuftrag(formular: Record<string, unknown>): Pruefergebnis 
   const auftrag = auftragFelder.safeParse(formular);
   const kunde = kundeFelder.safeParse(formular);
 
-  const fehler: Feldfehler = {};
-  for (const ergebnis of [kunde, auftrag]) {
-    for (const problem of ergebnis.error?.issues ?? []) {
-      fehler[String(problem.path[0])] ??= problem.message;
-    }
-  }
+  const fehler = sammleFehler(kunde, auftrag);
   if (
     auftrag.success &&
     auftrag.data.faelligAm &&

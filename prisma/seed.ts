@@ -11,8 +11,30 @@ const tagVor = (tage: number) => {
 };
 
 async function main() {
+  await legeMitarbeiterAn();
+  await legeKundenAn();
+}
+
+async function legeMitarbeiterAn() {
+  if ((await db.mitarbeiter.count()) > 0) {
+    console.log("Es sind schon Mitarbeiter vorhanden, keine angelegt.");
+    return;
+  }
+  await db.mitarbeiter.createMany({
+    data: [
+      { name: "Ina Inhaber", rolle: "Inhaber", qualifikation: "Meister" },
+      { name: "Paul Planer", rolle: "Planung", qualifikation: "Geselle" },
+      { name: "Bea Büro", rolle: "Buero" },
+      { name: "Gero Geselle", rolle: "Monteur", qualifikation: "Geselle" },
+      { name: "Lara Lehrling", rolle: "Monteur", qualifikation: "Lehrling" },
+    ],
+  });
+  console.log("Beispiel-Mitarbeiter angelegt.");
+}
+
+async function legeKundenAn() {
   if ((await db.kunde.count()) > 0) {
-    console.log("Es sind schon Kunden vorhanden, keine Beispieldaten angelegt.");
+    console.log("Es sind schon Kunden vorhanden, keine angelegt.");
     return;
   }
 
@@ -90,7 +112,7 @@ async function main() {
       kundeSeit: new Date("2021-06-10"),
     },
   });
-  console.log("Beispieldaten angelegt.");
+  console.log("Beispiel-Kunden und -Aufträge angelegt.");
 }
 
 main().finally(() => db.$disconnect());

@@ -6,10 +6,12 @@ import { Filterleiste } from "@/components/filterleiste";
 import { db } from "@/lib/db";
 import { formatKundenNr } from "@/lib/format";
 import { sucheKunden } from "@/lib/kunden";
+import { verlangeAnmeldung } from "@/lib/sitzung";
 
 export const metadata: Metadata = { title: "Kunden" };
 
 export default async function KundenSeite({ searchParams }: PageProps<"/kunden">) {
+  await verlangeAnmeldung("auftraege");
   const parameter = await searchParams;
   const suche = typeof parameter.suche === "string" ? parameter.suche : "";
   const gefiltert = Boolean(suche.trim());

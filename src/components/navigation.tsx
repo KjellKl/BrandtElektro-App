@@ -1,43 +1,85 @@
 "use client";
 
-import { ClipboardList, Users, Zap } from "lucide-react";
+import {
+  CalendarDays,
+  ClipboardList,
+  HardHat,
+  LogOut,
+  Users,
+  Zap,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { abmelden } from "@/app/anmelden/aktionen";
+
+type Person = {
+  name: string;
+  rolle: string;
+  auftraege: boolean;
+  mitarbeiter: boolean;
+};
 
 const PUNKTE = [
-  { href: "/auftraege", name: "Aufträge", Icon: ClipboardList },
-  { href: "/kunden", name: "Kunden", Icon: Users },
+  { href: "/plan", name: "Plan", Icon: CalendarDays, sichtbar: () => true },
+  { href: "/auftraege", name: "Aufträge", Icon: ClipboardList, sichtbar: (p: Person) => p.auftraege },
+  { href: "/kunden", name: "Kunden", Icon: Users, sichtbar: (p: Person) => p.auftraege },
+  { href: "/mitarbeiter", name: "Mitarbeiter", Icon: HardHat, sichtbar: (p: Person) => p.mitarbeiter },
 ];
 
-export function Navigation() {
+export function Navigation({ person }: { person: Person | null }) {
   const pfad = usePathname();
   return (
-    <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-tinte px-4 py-3 text-white md:sticky md:top-0 md:h-dvh md:flex-col md:flex-nowrap md:items-stretch md:justify-start md:gap-10 md:px-4 md:py-8">
+    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 bg-tinte px-4 py-3 text-white md:sticky md:top-0 md:h-dvh md:flex-col md:flex-nowrap md:items-stretch md:justify-start md:gap-10 md:py-8">
       <Link
-        href="/auftraege"
+        href="/plan"
         className="flex items-center gap-2.5 rounded-feld font-titel text-lg leading-tight font-semibold md:px-3"
       >
         <Zap aria-hidden className="size-5 shrink-0 fill-kupfer text-kupfer" />
         Brandt & Söhne
       </Link>
-      <nav aria-label="Hauptmenü" className="flex gap-1 md:flex-col">
-        {PUNKTE.map(({ href, name, Icon }) => {
-          const aktiv = pfad === href || pfad.startsWith(`${href}/`);
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={aktiv ? "page" : undefined}
-              className={`flex min-h-11 items-center gap-2.5 rounded-feld px-3 font-medium transition-colors ${
-                aktiv ? "bg-kupfer text-white" : "text-stein hover:bg-white/10"
-              }`}
-            >
-              <Icon aria-hidden className="size-5" />
-              {name}
-            </Link>
-          );
-        })}
-      </nav>
+      {person && (
+        <>
+          <nav
+            aria-label="Hauptmenü"
+            className="order-last flex w-full gap-1 md:order-none md:flex-col"
+          >
+            {PUNKTE.filter(({ sichtbar }) => sichtbar(person)).map(
+              ({ href, name, Icon }) => {
+                const aktiv = pfad === href || pfad.startsWith(`${href}/`);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-current={aktiv ? "page" : undefined}
+                    className={`flex min-h-11 items-center gap-2.5 rounded-feld px-2.5 text-sm font-medium transition-colors md:px-3 md:text-base ${
+                      aktiv ? "bg-kupfer text-white" : "text-stein hover:bg-white/10"
+                    }`}
+                  >
+                    <Icon aria-hidden className="hidden size-5 shrink-0 sm:block" />
+                    {name}
+                  </Link>
+                );
+              },
+            )}
+          </nav>
+          <div className="flex min-w-0 items-center gap-2 md:mt-auto md:justify-between md:pl-3">
+            <p className="hidden min-w-0 text-sm leading-snug min-[24rem]:block">
+              <span className="block truncate font-medium">{person.name}</span>
+              <span className="text-stein-dunkel">{person.rolle}</span>
+            </p>
+            <form action={abmelden}>
+              <button
+                type="submit"
+                aria-label="Abmelden"
+                title="Abmelden"
+                className="flex size-11 items-center justify-center rounded-feld text-stein transition-colors hover:bg-white/10"
+              >
+                <LogOut aria-hidden className="size-5" />
+              </button>
+            </form>
+          </div>
+        </>
+      )}
     </header>
   );
 }

@@ -1,5 +1,6 @@
 import type { Datenbank } from "./db";
 import { formatKundenNr } from "./format";
+import type { KundeEingabe } from "./kunde-eingabe";
 import { passtZurSuche } from "./suche";
 
 export async function sucheKunden(db: Datenbank, suche = "") {
@@ -41,3 +42,11 @@ export async function kundenZurAuswahl(db: Datenbank) {
 export type KundeZurAuswahl = Awaited<
   ReturnType<typeof kundenZurAuswahl>
 >[number];
+
+export function aendereKunde(
+  db: Datenbank,
+  kundenNr: number,
+  eingabe: KundeEingabe,
+) {
+  return db.kunde.update({ where: { kundenNr }, data: eingabe });
+}

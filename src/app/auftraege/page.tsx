@@ -7,12 +7,14 @@ import { Filterleiste } from "@/components/filterleiste";
 import { sucheAuftraege } from "@/lib/auftraege";
 import { AUFTRAGSARTEN, STATUSWERTE, ausListe } from "@/lib/auswahl";
 import { db } from "@/lib/db";
+import { verlangeAnmeldung } from "@/lib/sitzung";
 
 export const metadata: Metadata = { title: "Aufträge" };
 
 export default async function AuftraegeSeite({
   searchParams,
 }: PageProps<"/auftraege">) {
+  await verlangeAnmeldung("auftraege");
   const parameter = await searchParams;
   const suche = typeof parameter.suche === "string" ? parameter.suche : "";
   const status = ausListe(STATUSWERTE, parameter.status);

@@ -1,0 +1,29 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { db } from "@/lib/db";
+import { type Formularstand, sammleFehler } from "@/lib/eingabe";
+import { aendereMitarbeiter, legeMitarbeiterAn } from "@/lib/mitarbeiter";
+import { mitarbeiterdaten } from "@/lib/mitarbeiter-eingabe";
+import { speichere } from "@/lib/speichern";
+
+/** Speichert das Mitarbeiterformular. Ohne Nummer entsteht eine neue Person. */
+export async function speichereMitarbeiter(
+  mitarbeiterNr: number | null,
+  _vorher: Formularstand,
+  formular: FormData,
+): Promise<Formularstand> {
+  const geprueft = mitarbeiterdaten.safeParse(Object.fromEntries(formular));
+  if (!geprueft.success) return { fehler: sammleFehler(geprueft) };
+
+  const ergebnis = await speichere("mitarbeiter", () =>
+    mitarbeiterNr === null
+      ? legeMitarbeiterAn(db, geprueft.data)
+      : aendereMitarbeiter(db, mitarbeiterNr, geprueft.data),
+  );
+  if (!ergebnis.ok) return ergebnis.stand;
+
+  revalidatePath("/", "layout");
+  redirect("/mitarbeiter");
+}

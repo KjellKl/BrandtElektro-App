@@ -3,12 +3,14 @@ import { Auftragsformular } from "@/components/auftragsformular";
 import { db } from "@/lib/db";
 import { heute, leseNummer } from "@/lib/format";
 import { kundenZurAuswahl } from "@/lib/kunden";
+import { verlangeAnmeldung } from "@/lib/sitzung";
 
 export const metadata: Metadata = { title: "Neuer Auftrag" };
 
 export default async function NeuerAuftragSeite({
   searchParams,
 }: PageProps<"/auftraege/neu">) {
+  await verlangeAnmeldung("auftraege");
   const { kunde } = await searchParams;
   const kundenNr = leseNummer(typeof kunde === "string" ? kunde : undefined);
   const kunden = await kundenZurAuswahl(db);
