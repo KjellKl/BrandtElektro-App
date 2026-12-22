@@ -42,7 +42,8 @@ export function Positionstabelle({
               )}
             </td>
             <td className="py-3 pr-2 text-right whitespace-nowrap sm:pr-4">
-              {formatZahl(position.menge)} {position.einheit}
+              {position.art !== "Rabatt" &&
+                `${formatZahl(position.menge)} ${position.einheit}`}
             </td>
             <td className="py-3 text-right whitespace-nowrap">
               {formatEuro(position.betrag)}
@@ -137,10 +138,13 @@ type Auftrag = NonNullable<Awaited<ReturnType<typeof findeAuftrag>>>;
 
 /** Rechnung im Auftragsdetail. Erscheint, sobald der Auftrag erledigt ist. */
 export function Rechnungsbereich({
-  auftrag: { auftragNr, rechnung, status },
+  auftrag: { auftragNr, rabattEntscheidung, rechnung, status },
+  rabattOffen,
   rolle,
 }: {
   auftrag: Auftrag;
+  /** Ob der Inhaber noch über den Materialrabatt entscheiden muss (BR2). */
+  rabattOffen: boolean;
   rolle: Rolle;
 }) {
   if (!rechnung && status !== "erledigt") return null;
@@ -149,6 +153,11 @@ export function Rechnungsbereich({
     <section className="mt-10">
       <h2 className="mb-4 text-2xl font-semibold">Rechnung</h2>
       <div className="karte space-y-6 p-5 sm:p-8">
+        {rabattOffen && (
+          <Pruefhinweise
+            texte={["Der Inhaber muss noch über den Materialrabatt entscheiden."]}
+          />
+        )}
         {rechnung ? (
           <>
             <dl className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -160,6 +169,11 @@ export function Rechnungsbereich({
               <Angabe name="Nummer">{formatRechnungsNr(rechnung.rechnungsNr)}</Angabe>
               <Angabe name="Rechnungsdatum">{formatTag(rechnung.rechnungsdatum)}</Angabe>
               <Angabe name="Zahlbar bis">{formatTag(rechnung.faelligAm)}</Angabe>
+              {(rechnung.rabattGewaehrt || rabattEntscheidung === false) && (
+                <Angabe name="Materialrabatt">
+                  {rechnung.rabattGewaehrt ? "gewährt" : "nicht gewährt"}
+                </Angabe>
+              )}
             </dl>
             <Link href={ziel} className="knopf knopf-neben">
               <ReceiptText aria-hidden className="size-5" />

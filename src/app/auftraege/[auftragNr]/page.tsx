@@ -22,6 +22,8 @@ import {
   formatZeitpunkt,
   leseNummer,
 } from "@/lib/format";
+import { ladeLeistung } from "@/lib/rechnungen";
+import { berechneRabatt } from "@/lib/rechnungsregel";
 import { darf } from "@/lib/rechte";
 import { verlangeAnmeldung } from "@/lib/sitzung";
 
@@ -45,6 +47,9 @@ export default async function AuftragSeite({
   const einsaetze = nachTeams(
     await ladeEinsaetze(db, { auftragNr: auftrag.auftragNr }),
   );
+  const rabattOffen =
+    auftrag.status === "erledigt" &&
+    berechneRabatt(await ladeLeistung(db, auftrag.auftragNr))?.entscheidung === null;
   const planbar =
     darf(person.rolle, "planen") &&
     istAngebotOffen(auftrag.status) &&
@@ -148,7 +153,11 @@ export default async function AuftragSeite({
       </div>
 
       <Angebotsbereich auftrag={auftrag} rolle={person.rolle} />
-      <Rechnungsbereich auftrag={auftrag} rolle={person.rolle} />
+      <Rechnungsbereich
+        auftrag={auftrag}
+        rabattOffen={rabattOffen}
+        rolle={person.rolle}
+      />
 
       {einsaetze.length > 0 && (
         <section className="mt-10">

@@ -163,7 +163,8 @@ export function oeffneAuftragWieder(db: Datenbank, auftragNr: number) {
     }
     await tx.auftrag.update({
       where: { auftragNr },
-      data: { status: "eingeplant" },
+      // Das Material kann sich jetzt ändern, deshalb wird über den Rabatt neu entschieden.
+      data: { status: "eingeplant", rabattEntscheidung: null },
     });
   });
 }

@@ -37,7 +37,15 @@ const einsatz = (
   } = {},
 ) => ({ ...zeit(datum, beginn, stunden), zuschlagErlassen, mitarbeiter: { qualifikation } });
 const rechne = (...einsaetze: ReturnType<typeof einsatz>[]) =>
-  berechneRechnung({ einsaetze, materialverbrauch: [] }, SAETZE);
+  berechneRechnung(
+    {
+      einsaetze,
+      materialverbrauch: [],
+      kunde: { kundentyp: "Privat" },
+      rabattEntscheidung: null,
+    },
+    SAETZE,
+  );
 
 describe("BR3 Notdienstzeit", () => {
   it.each([

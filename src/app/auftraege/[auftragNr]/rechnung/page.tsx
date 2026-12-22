@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { DruckenKnopf } from "@/components/angebot";
 import { Hinweis } from "@/components/anzeige";
 import { Druckblatt } from "@/components/druckblatt";
+import { Rabattbereich } from "@/components/rabattbereich";
 import {
   Positionstabelle,
   Pruefhinweise,
@@ -27,7 +28,7 @@ import {
   ladeLeistung,
   ladeStundensaetze,
 } from "@/lib/rechnungen";
-import { berechneRechnung, istRabattfall } from "@/lib/rechnungsregel";
+import { berechneRechnung } from "@/lib/rechnungsregel";
 import { darf } from "@/lib/rechte";
 import { verlangeAnmeldung } from "@/lib/sitzung";
 
@@ -96,7 +97,7 @@ export default async function RechnungSeite({
   }
 
   const leistung = await ladeLeistung(db, auftragNr);
-  const { positionen, betrag, fehlendeSaetze } = berechneRechnung(
+  const { positionen, betrag, fehlendeSaetze, rabatt } = berechneRechnung(
     leistung,
     await ladeStundensaetze(db),
   );
@@ -123,11 +124,6 @@ export default async function RechnungSeite({
       `Die Rechnung liegt ${formatEuro(betrag - angebot.betrag)} über dem Angebot. Sprich das vorher mit dem Kunden ab.`,
     );
   }
-  if (istRabattfall(kunde.kundentyp, leistung.materialverbrauch)) {
-    hinweise.push(
-      "Firmenkunde mit Material über 5.000 €. Den Materialrabatt berücksichtigt die App noch nicht.",
-    );
-  }
 
   return (
     <>
@@ -152,6 +148,9 @@ export default async function RechnungSeite({
             </p>
           )}
         </section>
+        {rabatt && (
+          <Rabattbereich auftragNr={auftragNr} rabatt={rabatt} rolle={person.rolle} />
+        )}
         <Zuschlagsbereich
           anfahrten={nachAnfahrten(leistung.einsaetze)}
           stammkunde={kunde.stammkunde}
@@ -162,7 +161,14 @@ export default async function RechnungSeite({
           nicht, öffnen Inhaber oder Planung den Auftrag vorher wieder. Falsch
           erfasstes Material wird dann neu eingetragen.
         </p>
-        <RechnungErstellenKnopf auftragNr={auftragNr} betrag={betrag} />
+        {rabatt?.entscheidung === null ? (
+          <p className="font-medium">
+            Die Rechnung lässt sich erstellen, sobald der Inhaber über den
+            Materialrabatt entschieden hat.
+          </p>
+        ) : (
+          <RechnungErstellenKnopf auftragNr={auftragNr} betrag={betrag} />
+        )}
       </div>
     </>
   );

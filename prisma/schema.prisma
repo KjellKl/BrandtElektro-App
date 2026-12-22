@@ -68,6 +68,9 @@ model Auftrag {
   geschaetzteKosten Int?     @map("geschaetzte_kosten")
   angebot           Angebot?
 
+  // BR2: Entscheidung des Inhabers vor dem Abrechnen. Leer heißt, sie fehlt noch oder ist nicht nötig.
+  rabattEntscheidung Boolean? @map("rabatt_entscheidung")
+
   // R1: Jeder Auftrag gehört zu genau einem Kunden.
   kundenNr Int   @map("kunden_nr")
   kunde    Kunde @relation(fields: [kundenNr], references: [kundenNr], onDelete: Restrict)
@@ -167,7 +170,7 @@ model Stundensatz {
   @@map("stundensatz")
 }
 
-// R5: höchstens eine Rechnung je Auftrag. rabatt_gewaehrt folgt mit F-007, status mit F-008.
+// R5: höchstens eine Rechnung je Auftrag. status folgt mit F-008.
 // Name, Adresse und Positionen sind Kopien, damit sich eine erstellte Rechnung nie mehr ändert.
 model Rechnung {
   rechnungsNr    Int                 @id @default(autoincrement()) @map("rechnungs_nr")
@@ -176,6 +179,7 @@ model Rechnung {
   betrag         Int // in Cent, Summe der Positionen
   kundenname     String
   kundenadresse  String
+  rabattGewaehrt Boolean             @default(false) @map("rabatt_gewaehrt") // BR2
   positionen     Rechnungsposition[]
 
   auftragNr Int     @unique @map("auftrag_nr")
@@ -188,6 +192,7 @@ enum Positionsart {
   Arbeit
   Anfahrt
   Material
+  Rabatt
 }
 
 model Rechnungsposition {

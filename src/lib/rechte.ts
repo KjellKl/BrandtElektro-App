@@ -11,6 +11,7 @@ const RECHTE = {
   // Ansehen darf Rechnungen, wer Aufträge sieht.
   abrechnen: ["Inhaber", "Buero"],
   zuschlagErlassen: ["Inhaber"],
+  rabatt: ["Inhaber"],
 } satisfies Record<string, Rolle[]>;
 
 export type Recht = keyof typeof RECHTE;

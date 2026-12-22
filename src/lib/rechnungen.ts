@@ -6,6 +6,7 @@ import { eurobetrag, Regelverstoss } from "./eingabe";
 import { heute } from "./format";
 import { nachAnfahrten } from "./notdienst";
 import {
+  berechneRabatt,
   berechneRechnung,
   type Stundensaetze,
   ZAHLUNGSZIEL_TAGE,
@@ -85,7 +86,7 @@ export function erstelleRechnung(
           : `Der Auftrag ist ${auftrag.status}. Abrechnen lässt er sich erst, wenn er erledigt ist.`,
       );
     }
-    const { positionen, betrag, fehlendeSaetze } = berechneRechnung(
+    const { positionen, betrag, fehlendeSaetze, rabatt } = berechneRechnung(
       auftrag,
       await ladeStundensaetze(tx),
     );
@@ -93,6 +94,12 @@ export function erstelleRechnung(
       throw new Regelverstoss(
         "rechnung",
         `Es fehlt der Stundensatz für: ${fehlendeSaetze.join(", ")}.`,
+      );
+    }
+    if (rabatt?.entscheidung === null) {
+      throw new Regelverstoss(
+        "rechnung",
+        "Der Inhaber muss erst entscheiden, ob es den Materialrabatt gibt.",
       );
     }
     if (betrag !== gesehenerBetrag) {
@@ -112,6 +119,7 @@ export function erstelleRechnung(
         betrag,
         kundenname: auftrag.kunde.name,
         kundenadresse: auftrag.kunde.adresse,
+        rabattGewaehrt: rabatt?.entscheidung ?? false,
         positionen: { create: positionen },
       },
     });
@@ -145,6 +153,33 @@ export function setzeErlass(db: Datenbank, einsatzId: number, erlassen: boolean)
     await tx.einsatz.updateMany({
       where: { einsatzId: { in: anfahrt?.einsaetze.map((e) => e.einsatzId) } },
       data: { zuschlagErlassen: erlassen },
+    });
+  });
+}
+
+/** BR2: Hält fest, ob der Inhaber den vorgeschlagenen Materialrabatt gewährt. */
+export function entscheideRabatt(
+  db: Datenbank,
+  auftragNr: number,
+  gewaehrt: boolean,
+) {
+  return db.$transaction(async (tx) => {
+    const auftrag = await ladeLeistung(tx, auftragNr);
+    if (auftrag.status !== "erledigt") {
+      throw new Regelverstoss(
+        "rechnung",
+        `Der Auftrag ist ${auftrag.status}. Über den Rabatt entscheidest du, wenn er erledigt und noch nicht abgerechnet ist.`,
+      );
+    }
+    if (!berechneRabatt(auftrag)) {
+      throw new Regelverstoss(
+        "rechnung",
+        "Den Rabatt gibt es nur für Firmenkunden mit Material über 5.000 € im Einkauf.",
+      );
+    }
+    await tx.auftrag.update({
+      where: { auftragNr },
+      data: { rabattEntscheidung: gewaehrt },
     });
   });
 }

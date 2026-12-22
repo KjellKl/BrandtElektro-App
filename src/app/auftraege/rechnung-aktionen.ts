@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import type { Formularstand } from "@/lib/eingabe";
-import { erstelleRechnung, setzeErlass } from "@/lib/rechnungen";
+import { entscheideRabatt, erstelleRechnung, setzeErlass } from "@/lib/rechnungen";
 import { speichere } from "@/lib/speichern";
 
 export async function rechneAb(
@@ -25,6 +25,18 @@ export async function erlasseZuschlag(
 ): Promise<Formularstand> {
   const ergebnis = await speichere("zuschlagErlassen", () =>
     setzeErlass(db, einsatzId, erlassen),
+  );
+  if (!ergebnis.ok) return ergebnis.stand;
+  revalidatePath("/", "layout");
+  return { fehler: {}, erfolg: "Gespeichert" };
+}
+
+export async function speichereRabatt(
+  auftragNr: number,
+  gewaehrt: boolean,
+): Promise<Formularstand> {
+  const ergebnis = await speichere("rabatt", () =>
+    entscheideRabatt(db, auftragNr, gewaehrt),
   );
   if (!ergebnis.ok) return ergebnis.stand;
   revalidatePath("/", "layout");

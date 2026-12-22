@@ -1,6 +1,10 @@
 "use client";
 
-import { erlasseZuschlag, rechneAb } from "@/app/auftraege/rechnung-aktionen";
+import {
+  erlasseZuschlag,
+  rechneAb,
+  speichereRabatt,
+} from "@/app/auftraege/rechnung-aktionen";
 import { Aktionsknopf } from "./aktionsknopf";
 
 export function RechnungErstellenKnopf({
@@ -30,6 +34,21 @@ export function ErlassKnopf({
     <Aktionsknopf
       aktion={() => erlasseZuschlag(einsatzId, !erlassen)}
       text={erlassen ? "Doch berechnen" : "Zuschlag erlassen"}
+    />
+  );
+}
+
+export function RabattKnopf({
+  auftragNr,
+  gewaehren,
+}: {
+  auftragNr: number;
+  gewaehren: boolean;
+}) {
+  return (
+    <Aktionsknopf
+      aktion={() => speichereRabatt(auftragNr, gewaehren)}
+      text={gewaehren ? "Rabatt gewähren" : "Keinen Rabatt geben"}
     />
   );
 }

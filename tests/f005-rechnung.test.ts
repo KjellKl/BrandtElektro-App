@@ -18,10 +18,7 @@ import {
   speichereStundensaetze,
   stundensatzdaten,
 } from "@/lib/rechnungen";
-import {
-  berechneRechnung,
-  istRabattfall,
-} from "@/lib/rechnungsregel";
+import { berechneRechnung } from "@/lib/rechnungsregel";
 import { neueTestdatenbank } from "./testdatenbank";
 
 const { db, aufraeumen } = neueTestdatenbank();
@@ -29,6 +26,8 @@ afterAll(aufraeumen);
 
 const DATUM = new Date("2026-03-02"); // Montag
 const SAETZE = { Lehrling: 3000, Geselle: 5850, Meister: 7500 };
+
+const PRIVAT = { kunde: { kundentyp: "Privat" as const }, rabattEntscheidung: null };
 
 const arbeit = (qualifikation: Qualifikation, stunden: number) => ({
   datum: DATUM,
@@ -47,7 +46,7 @@ const posten = (materialNr: number, menge: number, einkaufspreis: number) => ({
 describe("Rechengrundlage", () => {
   it("rechnet Stunden × Stundensatz plus Material mit 30 % Aufschlag", () => {
     const { betrag, positionen } = berechneRechnung(
-      { einsaetze: [arbeit("Geselle", 2)], materialverbrauch: [posten(1, 10, 100)] },
+      { ...PRIVAT, einsaetze: [arbeit("Geselle", 2)], materialverbrauch: [posten(1, 10, 100)] },
       SAETZE,
     );
     expect(positionen.map((p) => p.betrag)).toEqual([11_700, 1_300]);
@@ -57,6 +56,7 @@ describe("Rechengrundlage", () => {
   it("nimmt je Qualifikation den eigenen Satz und fasst Stunden zusammen", () => {
     const { positionen, betrag } = berechneRechnung(
       {
+        ...PRIVAT,
         einsaetze: [
           arbeit("Lehrling", 3.25),
           arbeit("Geselle", 3.25),
@@ -77,7 +77,7 @@ describe("Rechengrundlage", () => {
 
   it("fasst gleiches Material auch bei verschiedenen Preisen zusammen", () => {
     const { positionen } = berechneRechnung(
-      { einsaetze: [], materialverbrauch: [posten(1, 1, 100), posten(1, 2, 200)] },
+      { ...PRIVAT, einsaetze: [], materialverbrauch: [posten(1, 1, 100), posten(1, 2, 200)] },
       SAETZE,
     );
     expect(positionen).toHaveLength(1);
@@ -92,7 +92,7 @@ describe("Rechengrundlage", () => {
     [2.5, 1, 3], // 3,25
   ])("rundet Material auf ganze Cent: %s × %s", (menge, preis, erwartet) => {
     const { betrag } = berechneRechnung(
-      { einsaetze: [], materialverbrauch: [posten(1, menge, preis)] },
+      { ...PRIVAT, einsaetze: [], materialverbrauch: [posten(1, menge, preis)] },
       SAETZE,
     );
     expect(betrag).toBe(erwartet);
@@ -101,17 +101,9 @@ describe("Rechengrundlage", () => {
   it("nennt nur Stundensätze, die gebraucht werden und fehlen", () => {
     const einsaetze = [arbeit("Lehrling", 1), arbeit("Geselle", 1)];
     expect(
-      berechneRechnung({ einsaetze, materialverbrauch: [] }, { Geselle: 1 })
+      berechneRechnung({ ...PRIVAT, einsaetze, materialverbrauch: [] }, { Geselle: 1 })
         .fehlendeSaetze,
     ).toEqual(["Lehrling"]);
-  });
-});
-
-describe("Hinweis auf Rabatt", () => {
-  it("meldet Rabatt nur bei Firmen über 5.000 € Einkaufspreis", () => {
-    expect(istRabattfall("Firma", [posten(1, 1, 500_000)])).toBe(false);
-    expect(istRabattfall("Firma", [posten(1, 1, 500_000), posten(2, 1, 1)])).toBe(true);
-    expect(istRabattfall("Privat", [posten(1, 2, 500_000)])).toBe(false);
   });
 });
 

@@ -305,12 +305,12 @@ describe("Mitarbeiter und Kunden", () => {
 
 describe("Rechte", () => {
   it.each([
-    ["Inhaber", { auftraege: true, ganzerPlan: true, material: true, planen: true, mitarbeiter: true, unterschreiben: true, abrechnen: true, zuschlagErlassen: true }],
-    ["Planung", { auftraege: true, ganzerPlan: true, material: true, planen: true, mitarbeiter: false, unterschreiben: false, abrechnen: false, zuschlagErlassen: false }],
-    ["Buero", { auftraege: true, ganzerPlan: true, material: true, planen: false, mitarbeiter: false, unterschreiben: false, abrechnen: true, zuschlagErlassen: false }],
-    ["Monteur", { auftraege: false, ganzerPlan: false, material: false, planen: false, mitarbeiter: false, unterschreiben: false, abrechnen: false, zuschlagErlassen: false }],
+    ["Inhaber", { auftraege: true, ganzerPlan: true, material: true, planen: true, mitarbeiter: true, unterschreiben: true, abrechnen: true, zuschlagErlassen: true, rabatt: true }],
+    ["Planung", { auftraege: true, ganzerPlan: true, material: true, planen: true, mitarbeiter: false, unterschreiben: false, abrechnen: false, zuschlagErlassen: false, rabatt: false }],
+    ["Buero", { auftraege: true, ganzerPlan: true, material: true, planen: false, mitarbeiter: false, unterschreiben: false, abrechnen: true, zuschlagErlassen: false, rabatt: false }],
+    ["Monteur", { auftraege: false, ganzerPlan: false, material: false, planen: false, mitarbeiter: false, unterschreiben: false, abrechnen: false, zuschlagErlassen: false, rabatt: false }],
   ] as const)("%s", (rolle, erwartet) => {
-    for (const recht of ["auftraege", "ganzerPlan", "material", "planen", "mitarbeiter", "unterschreiben", "abrechnen", "zuschlagErlassen"] as const) {
+    for (const recht of ["auftraege", "ganzerPlan", "material", "planen", "mitarbeiter", "unterschreiben", "abrechnen", "zuschlagErlassen", "rabatt"] as const) {
       expect(darf(rolle, recht), recht).toBe(erwartet[recht]);
     }
   });

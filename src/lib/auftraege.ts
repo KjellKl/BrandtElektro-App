@@ -56,6 +56,13 @@ export function aendereAuftrag(
       nachher.kundenNr !== vorher.kundenNr ||
       nachher.auftragsart !== vorher.auftragsart ||
       nachher.beschreibung !== vorher.beschreibung;
+    // Der Rabatt (BR2) wurde für den bisherigen Kunden entschieden.
+    if (nachher.kundenNr !== vorher.kundenNr) {
+      await tx.auftrag.update({
+        where: { auftragNr },
+        data: { rabattEntscheidung: null },
+      });
+    }
     if (inhaltNeu && istAngebotOffen(vorher.status)) {
       await tx.angebot.updateMany({
         where: { auftragNr },

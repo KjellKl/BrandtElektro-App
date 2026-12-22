@@ -10,11 +10,12 @@ const NOTDIENSTFAKTOR = 1.5; // BR3
 const ANFAHRTSPAUSCHALE = 8_000; // BR3, in Cent
 export const ZAHLUNGSZIEL_TAGE = 14; // BR5
 const RABATTGRENZE = 500_000; // BR2, in Cent zum Einkaufspreis
+const RABATT = 20; // BR2, Prozent vom Materialpreis mit Aufschlag
 
 export type Stundensaetze = Partial<Record<Qualifikation, number>>;
 
 export type Position = {
-  art: "Arbeit" | "Anfahrt" | "Material";
+  art: "Arbeit" | "Anfahrt" | "Material" | "Rabatt";
   bezeichnung: string;
   menge: number;
   einheit: string;
@@ -33,9 +34,64 @@ type Verbrauch = {
   einkaufspreis: number;
   material: { bezeichnung: string; einheit: string };
 };
-export type Leistung = { einsaetze: Einsatz[]; materialverbrauch: Verbrauch[] };
+type Materialleistung = {
+  materialverbrauch: Verbrauch[];
+  kunde: { kundentyp: Kundentyp };
+  rabattEntscheidung: boolean | null;
+};
+export type Leistung = Materialleistung & { einsaetze: Einsatz[] };
 
 const hundertstel = (zahl: number) => Math.round(zahl * 100);
+
+const summe = (zahlen: number[]) => zahlen.reduce((bisher, zahl) => bisher + zahl, 0);
+
+/** Eine Zeile je Artikel, mit Aufschlag und auf ganze Cent gerundet. */
+function materialpositionen(verbrauch: Verbrauch[]): Position[] {
+  const material = new Map<number, Verbrauch["material"] & { menge: number; einkauf: number }>();
+  for (const posten of verbrauch) {
+    const menge = hundertstel(posten.menge);
+    const bisher = material.get(posten.materialNr) ?? {
+      ...posten.material,
+      menge: 0,
+      einkauf: 0,
+    };
+    bisher.menge += menge;
+    bisher.einkauf += menge * posten.einkaufspreis;
+    material.set(posten.materialNr, bisher);
+  }
+  return [...material.values()].map(({ bezeichnung, einheit, menge, einkauf }) => ({
+    art: "Material",
+    bezeichnung,
+    menge: menge / 100,
+    einheit,
+    einzelpreis: null,
+    betrag: Math.round((einkauf * MATERIALFAKTOR) / 10_000),
+  }));
+}
+
+/**
+ * BR2: Vorschlag für Firmenkunden mit Material über 5.000 € im Einkauf, sonst null.
+ * Der Rabatt gilt auf den Materialpreis mit Aufschlag. Ob es ihn gibt, entscheidet der Inhaber.
+ */
+export function berechneRabatt({
+  kunde,
+  materialverbrauch,
+  rabattEntscheidung,
+}: Materialleistung) {
+  const einkauf =
+    summe(
+      materialverbrauch.map(({ menge, einkaufspreis }) => hundertstel(menge) * einkaufspreis),
+    ) / 100;
+  if (kunde.kundentyp !== "Firma" || einkauf <= RABATTGRENZE) return null;
+  const material = summe(materialpositionen(materialverbrauch).map((p) => p.betrag));
+  return {
+    einkauf,
+    betrag: Math.round((material * RABATT) / 100),
+    entscheidung: rabattEntscheidung,
+  };
+}
+
+export type Rabatt = NonNullable<ReturnType<typeof berechneRabatt>>;
 
 /** Arbeitszeit je Qualifikation, Zuschlag nach BR3 und Material je Artikel. Jede Position ist auf ganze Cent gerundet. */
 export function berechneRechnung(leistung: Leistung, saetze: Stundensaetze) {
@@ -54,19 +110,6 @@ export function berechneRechnung(leistung: Leistung, saetze: Stundensaetze) {
       arbeit.set(qualifikation, bisher);
     }
   }
-  const material = new Map<number, Verbrauch["material"] & { menge: number; einkauf: number }>();
-  for (const posten of leistung.materialverbrauch) {
-    const menge = hundertstel(posten.menge);
-    const bisher = material.get(posten.materialNr) ?? {
-      ...posten.material,
-      menge: 0,
-      einkauf: 0,
-    };
-    bisher.menge += menge;
-    bisher.einkauf += menge * posten.einkaufspreis;
-    material.set(posten.materialNr, bisher);
-  }
-
   const fehlendeSaetze: Qualifikation[] = [];
   const positionen: Position[] = [];
   for (const [qualifikation, { menge, notdienst }] of arbeit) {
@@ -104,28 +147,22 @@ export function berechneRechnung(leistung: Leistung, saetze: Stundensaetze) {
       betrag: anfahrten * ANFAHRTSPAUSCHALE,
     });
   }
-  for (const { bezeichnung, einheit, menge, einkauf } of material.values()) {
+  positionen.push(...materialpositionen(leistung.materialverbrauch));
+  const rabatt = berechneRabatt(leistung);
+  if (rabatt?.entscheidung) {
     positionen.push({
-      art: "Material",
-      bezeichnung,
-      menge: menge / 100,
-      einheit,
+      art: "Rabatt",
+      bezeichnung: `${RABATT} % Materialrabatt`,
+      menge: 1,
+      einheit: "",
       einzelpreis: null,
-      betrag: Math.round((einkauf * MATERIALFAKTOR) / 10_000),
+      betrag: -rabatt.betrag,
     });
   }
   return {
     positionen,
     fehlendeSaetze,
-    betrag: positionen.reduce((summe, position) => summe + position.betrag, 0),
+    rabatt,
+    betrag: summe(positionen.map((position) => position.betrag)),
   };
-}
-
-/** Ob BR2 greifen würde: Firmenkunde mit Material über 5.000 € zum Einkaufspreis. */
-export function istRabattfall(kundentyp: Kundentyp, verbrauch: Verbrauch[]) {
-  const einkauf = verbrauch.reduce(
-    (summe, { menge, einkaufspreis }) => summe + hundertstel(menge) * einkaufspreis,
-    0,
-  );
-  return kundentyp === "Firma" && einkauf > RABATTGRENZE * 100;
 }

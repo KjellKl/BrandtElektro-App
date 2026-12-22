@@ -14,7 +14,7 @@ Grundlage ist `SPEC.md`. Jedes Feature ist ein Ablauf, den eine Person in der Ap
 | F-004 | Angebot erstellen, beide Unterschriften festhalten und Arbeit freigeben | 1 | fertig | BR4; Angebot, Auftrag (R4) |
 | F-005 | Erledigten Auftrag abrechnen | 1 | fertig | Rechengrundlage; Rechnung, Auftrag, Einsatz, Materialverbrauch (R5) |
 | F-006 | Notdienst abrechnen und Zuschlag im Einzelfall erlassen | 2 | fertig | BR3 (W1); Einsatz, Rechnung |
-| F-007 | Materialrabatt für Firmenkunden prüfen und gewähren | 2 | offen | BR2; Kunde, Materialverbrauch, Rechnung |
+| F-007 | Materialrabatt für Firmenkunden prüfen und gewähren | 2 | fertig | BR2; Kunde, Materialverbrauch, Rechnung |
 | F-008 | Offene Rechnungen verfolgen, mahnen und als bezahlt markieren | 2 | offen | BR5; Rechnung |
 | F-009 | Wartungsvertrag abschließen und Jahrespauschale abrechnen | 3 | offen | Wartungsvertrag, Kunde, Rechnung (R7, R9) |
 | F-010 | An fällige Prüfung erinnert werden und Prüftermin anlegen | 3 | offen | Wartungsvertrag, Auftrag (R8) |
@@ -23,5 +23,4 @@ Grundlage ist `SPEC.md`. Jedes Feature ist ein Ablauf, den eine Person in der Ap
 
 ## Vor dem jeweiligen Feature zu klären
 
-- **F-007:** Bezugsgröße der Grenze von 5.000 €. Annahme in der SPEC.md: Einkaufspreis.
 - **F-009:** Abrechnung einmal pro Jahr ist noch mit Markus zu bestätigen.

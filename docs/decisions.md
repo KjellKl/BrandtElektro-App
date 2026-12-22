@@ -47,3 +47,7 @@
 | 2026-12-22 | **Der Erlass gilt für die ganze Anfahrt** und streicht höheren Satz und Pauschale. Möglich ist er zwischen Erledigen und Abrechnen, nur für den Inhaber. Kommt später jemand mit Notdienstzeit dazu, entscheidet der Inhaber neu. | BR3 und W1. |
 | 2026-12-22 | **`notdienst` aus der SPEC.md steht nicht in der Datenbank**, die App berechnet es aus Tag, Beginn und Stunden. | Ein gespeicherter Wert könnte der Uhrzeit widersprechen. |
 | 2026-12-22 | **Beim Erfassen trägt man auch den tatsächlichen Beginn ein.** Bei früher erfassten Einsätzen gilt der geplante. | Sonst wäre der Zuschlag falsch, wenn jemand später anfängt als geplant. |
+| 2026-12-22 | **F-007: Für die Grenze von 5.000 € zählt der Einkaufspreis je Auftrag.** Genau 5.000 € reichen noch nicht. | BR2 sagt „über 5.000 €“, der Einkaufspreis ist eine Annahme aus der SPEC.md. |
+| 2026-12-22 | **Die 20 % gelten auf den Materialpreis mit Aufschlag** und stehen als eigene Zeile auf der Rechnung. | So festgelegt, die SPEC.md lässt es offen. |
+| 2026-12-22 | **Ohne Entscheidung des Inhabers entsteht bei einem Rabattfall keine Rechnung.** Sie steht im zusätzlichen Feld `rabatt_entscheidung` am Auftrag, das nicht in der SPEC.md vorkommt. | Eine Rechnung lässt sich nicht mehr ändern, ein vergessener Rabatt also nicht nachtragen. |
+| 2026-12-22 | **Die Entscheidung verfällt**, wenn der Auftrag wieder geöffnet wird oder einen anderen Kunden bekommt. | Sie galt für dieses Material und diesen Kunden. |
