@@ -25,6 +25,8 @@ type Vorgaben = {
   beschreibung?: string;
   eingegangenAm: string;
   faelligAm?: string;
+  geschaetzteKosten?: string;
+  angebotUnterschrieben?: boolean;
 };
 
 export function Auftragsformular({
@@ -126,7 +128,13 @@ export function Auftragsformular({
           />
           <Fehlertext feld="beschreibung" text={fehler.beschreibung} />
         </div>
-        <div className="grid gap-5 sm:grid-cols-2">
+        {vorgaben.angebotUnterschrieben && (
+          <p className="rounded-feld bg-kupfer-hell px-4 py-3 text-kupfer-dunkel">
+            Das Angebot ist unterschrieben. Änderst du Kunde, Auftragsart oder
+            Beschreibung, verfallen die Unterschriften.
+          </p>
+        )}
+        <div className="grid items-start gap-5 sm:grid-cols-3">
           <Textfeld
             feld="eingegangenAm"
             label="Eingegangen am"
@@ -140,6 +148,14 @@ export function Auftragsformular({
             label="Fällig am"
             type="date"
             defaultValue={vorgaben.faelligAm}
+            fehler={fehler}
+          />
+          <Textfeld
+            feld="geschaetzteKosten"
+            label="Geschätzte Kosten in €"
+            inputMode="decimal"
+            placeholder="vor dem Einplanen nötig"
+            defaultValue={vorgaben.geschaetzteKosten}
             fehler={fehler}
           />
         </div>

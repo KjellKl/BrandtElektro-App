@@ -64,6 +64,10 @@ model Auftrag {
   protokoll     String?
   status        Auftragsstatus @default(offen)
 
+  // In Cent. Steht nicht in der SPEC.md, wird aber für BR4 gebraucht, siehe docs/decisions.md.
+  geschaetzteKosten Int?     @map("geschaetzte_kosten")
+  angebot           Angebot?
+
   // R1: Jeder Auftrag gehört zu genau einem Kunden.
   kundenNr Int   @map("kunden_nr")
   kunde    Kunde @relation(fields: [kundenNr], references: [kundenNr], onDelete: Restrict)
@@ -134,4 +138,18 @@ model Materialverbrauch {
   @@index([auftragNr])
   @@index([materialNr])
   @@map("materialverbrauch")
+}
+
+// R4: höchstens ein Angebot je Auftrag.
+model Angebot {
+  angebotNr             Int      @id @default(autoincrement()) @map("angebot_nr")
+  betrag                Int // in Cent
+  erstelltAm            DateTime @default(now()) @map("erstellt_am")
+  unterschriebenKunde   Boolean  @default(false) @map("unterschrieben_kunde")
+  unterschriebenInhaber Boolean  @default(false) @map("unterschrieben_inhaber")
+
+  auftragNr Int     @unique @map("auftrag_nr")
+  auftrag   Auftrag @relation(fields: [auftragNr], references: [auftragNr], onDelete: Restrict)
+
+  @@map("angebot")
 }

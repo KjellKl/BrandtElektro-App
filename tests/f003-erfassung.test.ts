@@ -62,6 +62,7 @@ beforeEach(async () => {
         auftragsart: "Reparatur",
         beschreibung: "Test",
         eingegangenAm: new Date("2026-03-01"),
+        geschaetzteKosten: 20000,
         kunde: {
           create: {
             name: "Testkunde",
@@ -171,6 +172,7 @@ describe("Rechte beim Erfassen", () => {
         auftragsart: "Reparatur",
         beschreibung: "Anderer",
         eingegangenAm: new Date(TAG),
+        geschaetzteKosten: 20000,
         kunde: { connect: { kundenNr: (await db.kunde.findFirstOrThrow()).kundenNr } },
       },
     });

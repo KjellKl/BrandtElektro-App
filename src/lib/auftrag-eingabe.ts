@@ -1,15 +1,22 @@
 import { z } from "zod";
 import { AUFTRAGSARTEN } from "./auswahl";
-import { type Feldfehler, pflichttext, sammleFehler, tag } from "./eingabe";
+import { eurobetrag, type Feldfehler, pflichttext, sammleFehler, tag } from "./eingabe";
 import { kundendaten } from "./kunde-eingabe";
+
+const leerIstNull = (wert: unknown) =>
+  wert === "" || wert === undefined ? null : wert;
 
 const auftragFelder = z.object({
   auftragsart: z.enum(AUFTRAGSARTEN, "Bitte eine Auftragsart wählen."),
   beschreibung: pflichttext("Bitte kurz beschreiben, was zu tun ist.", 2000),
   eingegangenAm: tag("Bitte das Eingangsdatum angeben."),
   faelligAm: z.preprocess(
-    (wert) => (wert === "" || wert === undefined ? null : wert),
+    leerIstNull,
     tag("Bitte ein gültiges Datum angeben.").nullable(),
+  ),
+  geschaetzteKosten: z.preprocess(
+    leerIstNull,
+    eurobetrag("Bitte einen Betrag angeben, z. B. 850 oder 1200,50.").nullable(),
   ),
 });
 

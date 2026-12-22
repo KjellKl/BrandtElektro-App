@@ -45,6 +45,7 @@ const neuerAuftrag = async () =>
         auftragsart: "Reparatur",
         beschreibung: "Test",
         eingegangenAm: new Date("2026-03-01"),
+        geschaetzteKosten: 20000,
         kunde: {
           create: {
             name: "Testkunde",
@@ -304,12 +305,12 @@ describe("Mitarbeiter und Kunden", () => {
 
 describe("Rechte", () => {
   it.each([
-    ["Inhaber", { auftraege: true, ganzerPlan: true, material: true, planen: true, mitarbeiter: true }],
-    ["Planung", { auftraege: true, ganzerPlan: true, material: true, planen: true, mitarbeiter: false }],
-    ["Buero", { auftraege: true, ganzerPlan: true, material: true, planen: false, mitarbeiter: false }],
-    ["Monteur", { auftraege: false, ganzerPlan: false, material: false, planen: false, mitarbeiter: false }],
+    ["Inhaber", { auftraege: true, ganzerPlan: true, material: true, planen: true, mitarbeiter: true, unterschreiben: true }],
+    ["Planung", { auftraege: true, ganzerPlan: true, material: true, planen: true, mitarbeiter: false, unterschreiben: false }],
+    ["Buero", { auftraege: true, ganzerPlan: true, material: true, planen: false, mitarbeiter: false, unterschreiben: false }],
+    ["Monteur", { auftraege: false, ganzerPlan: false, material: false, planen: false, mitarbeiter: false, unterschreiben: false }],
   ] as const)("%s", (rolle, erwartet) => {
-    for (const recht of ["auftraege", "ganzerPlan", "material", "planen", "mitarbeiter"] as const) {
+    for (const recht of ["auftraege", "ganzerPlan", "material", "planen", "mitarbeiter", "unterschreiben"] as const) {
       expect(darf(rolle, recht), recht).toBe(erwartet[recht]);
     }
   });

@@ -32,7 +32,7 @@ const PUNKTE = [
 export function Navigation({ person }: { person: Person | null }) {
   const pfad = usePathname();
   return (
-    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 bg-tinte px-4 py-3 text-white md:sticky md:top-0 md:h-dvh md:flex-col md:flex-nowrap md:items-stretch md:justify-start md:gap-10 md:py-8">
+    <header className="print:hidden flex flex-wrap items-center justify-between gap-x-4 gap-y-3 bg-tinte px-4 py-3 text-white md:sticky md:top-0 md:h-dvh md:flex-col md:flex-nowrap md:items-stretch md:justify-start md:gap-10 md:py-8">
       <Link
         href="/plan"
         className="flex items-center gap-2.5 rounded-feld font-titel text-lg leading-tight font-semibold md:px-3"

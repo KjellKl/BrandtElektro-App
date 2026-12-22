@@ -9,9 +9,10 @@ import {
   Materialzeile,
   Stundenformular,
 } from "@/components/erfassung";
+import { Meldung } from "@/components/felder";
 import { db } from "@/lib/db";
 import { formatUhrzeit } from "@/lib/einsatzregeln";
-import { darfErledigen, ladeErfassung } from "@/lib/erfassung";
+import { darfErledigen, GESPERRT, ladeErfassung } from "@/lib/erfassung";
 import {
   formatTag,
   formatZahl,
@@ -34,7 +35,8 @@ export default async function EinsatzSeite({
   if (!einsatz) notFound();
 
   const { einsatzId, auftrag, verbrauch } = einsatz;
-  const offen = auftrag.status === "eingeplant";
+  const eingeplant = auftrag.status === "eingeplant";
+  const offen = eingeplant && !einsatz.gesperrt;
   const tag = tagAlsText(einsatz.datum);
   const eigener = einsatz.mitarbeiterNr === person.mitarbeiterNr;
   const allesErfasst = auftrag.einsaetze.every((e) => e.erfasstAm);
@@ -54,6 +56,7 @@ export default async function EinsatzSeite({
       </div>
 
       <div className="space-y-6">
+        {eingeplant && einsatz.gesperrt && <Meldung text={GESPERRT} />}
         <section className="karte space-y-4 p-5 wrap-anywhere sm:p-8">
           <p className="text-lg font-medium tabular-nums">
             {formatWochentag(einsatz.datum)}, {formatTag(einsatz.datum)},{" "}
@@ -74,7 +77,10 @@ export default async function EinsatzSeite({
         <section className="karte p-5 sm:p-8">
           <h2 className="mb-4 text-2xl font-semibold">Stunden</h2>
           {!offen ? (
-            <p className="tabular-nums">{formatZahl(einsatz.stunden)} Stunden</p>
+            <p className="tabular-nums">
+              {formatZahl(einsatz.stunden)} Stunden
+              {!einsatz.erfasstAm && " geplant"}
+            </p>
           ) : tag > heute() ? (
             <p className="text-tinte-leise">
               Der Einsatz liegt noch vor {eigener ? "dir" : "der Person"}. Die
@@ -130,10 +136,12 @@ export default async function EinsatzSeite({
               </li>
             ))}
           </ul>
-          {!offen ? (
+          {!eingeplant ? (
             <p className="font-medium text-gruen">
               Dieser Auftrag ist {auftrag.status}.
             </p>
+          ) : !offen ? (
+            <p className="text-tinte-leise">Erst muss die Arbeit freigegeben sein.</p>
           ) : !darfErledigen(person) ? (
             <p className="text-tinte-leise">
               Ein Geselle oder Meister schließt den Auftrag ab.

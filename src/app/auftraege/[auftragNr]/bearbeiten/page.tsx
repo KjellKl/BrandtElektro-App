@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Auftragsformular } from "@/components/auftragsformular";
+import { istAngebotOffen } from "@/lib/angebotsregel";
 import { findeAuftrag } from "@/lib/auftraege";
 import { db } from "@/lib/db";
-import { formatAuftragNr, heute, leseNummer, tagAlsText } from "@/lib/format";
+import {
+  alsZahleneingabe,
+  formatAuftragNr,
+  heute,
+  leseNummer,
+  tagAlsText,
+} from "@/lib/format";
 import { kundenZurAuswahl } from "@/lib/kunden";
 import { verlangeAnmeldung } from "@/lib/sitzung";
 
@@ -16,7 +23,7 @@ export default async function AuftragBearbeitenSeite({
   const nummer = leseNummer((await params).auftragNr);
   const auftrag = nummer && (await findeAuftrag(db, nummer));
   if (!auftrag) notFound();
-  const { auftragNr, auftragsart, beschreibung, faelligAm } = auftrag;
+  const { auftragNr, auftragsart, beschreibung, faelligAm, angebot } = auftrag;
   const kunden = await kundenZurAuswahl(db);
 
   return (
@@ -35,6 +42,13 @@ export default async function AuftragBearbeitenSeite({
           kunde: kunden.find((kunde) => kunde.kundenNr === auftrag.kundenNr),
           eingegangenAm: tagAlsText(auftrag.eingegangenAm),
           faelligAm: faelligAm ? tagAlsText(faelligAm) : undefined,
+          geschaetzteKosten:
+            auftrag.geschaetzteKosten === null
+              ? undefined
+              : alsZahleneingabe(auftrag.geschaetzteKosten / 100),
+          angebotUnterschrieben:
+            istAngebotOffen(auftrag.status) &&
+            Boolean(angebot?.unterschriebenKunde || angebot?.unterschriebenInhaber),
         }}
       />
     </>

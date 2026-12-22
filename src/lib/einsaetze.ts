@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { FREIGABETEXTE, pruefeFreigabe } from "./angebotsregel";
 import type { Datenbank } from "./db";
 import { Regelverstoss } from "./eingabe";
 import type { EinsatzEingabe } from "./einsatz-eingabe";
@@ -190,7 +191,21 @@ export function planeEinsatz(
   auftragNr: number,
   eingabe: EinsatzEingabe,
 ) {
-  return db.$transaction((tx) => speichereTeam(tx, auftragNr, [], eingabe));
+  return db.$transaction(async (tx) => {
+    // BR4: Ohne Freigabe wird niemand losgeschickt.
+    const auftrag = await tx.auftrag.findUniqueOrThrow({
+      where: { auftragNr },
+      include: { angebot: true },
+    });
+    const freigabe = pruefeFreigabe(auftrag);
+    if (freigabe !== "frei") {
+      throw new Regelverstoss(
+        "team",
+        `Der Auftrag lässt sich noch nicht einplanen. ${FREIGABETEXTE[freigabe]}.`,
+      );
+    }
+    await speichereTeam(tx, auftragNr, [], eingabe);
+  });
 }
 
 /** Verschiebt oder besetzt den Einsatz für das ganze Team um. */
@@ -295,7 +310,7 @@ export function nachTeams(einsaetze: Planeinsatz[]) {
 export function ladeNichtEingeplante(db: Datenbank) {
   return db.auftrag.findMany({
     where: { status: "offen" },
-    include: { kunde: true },
+    include: { kunde: true, angebot: true },
     orderBy: [
       { faelligAm: { sort: "asc", nulls: "last" } },
       { eingegangenAm: "asc" },

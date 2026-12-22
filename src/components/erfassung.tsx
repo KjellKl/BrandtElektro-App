@@ -1,7 +1,7 @@
 "use client";
 
 import { Pencil } from "lucide-react";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import {
   entferneMaterial,
   erledige,
@@ -10,9 +10,9 @@ import {
   speichereMenge,
   speichereStunden,
 } from "@/app/einsatz/aktionen";
-import type { Formularstand } from "@/lib/eingabe";
-import { formatMaterialNr, formatZahl } from "@/lib/format";
+import { alsZahleneingabe, formatMaterialNr, formatZahl } from "@/lib/format";
 import type { MaterialZurAuswahl } from "@/lib/material";
+import { Aktionsknopf } from "./aktionsknopf";
 import { Meldung, Textfeld, useFormular } from "./felder";
 import { Suchauswahl } from "./suchauswahl";
 
@@ -204,7 +204,7 @@ function Mengenformular({
         id={`menge-${verbrauchId}`}
         label={`Neue Menge in ${material.einheit}`}
         inputMode="decimal"
-        defaultValue={formatZahl(menge).replaceAll(".", "")}
+        defaultValue={alsZahleneingabe(menge)}
         autoFocus
         pflicht
         fehler={fehler}
@@ -227,34 +227,8 @@ function Mengenformular({
   );
 }
 
-/** Ein einzelner Knopf mit Meldung, z. B. „Auftrag erledigt“. */
-function Aktionsknopf({
-  aktion,
-  text,
-  haupt = false,
-}: {
-  aktion: () => Promise<Formularstand>;
-  text: string;
-  haupt?: boolean;
-}) {
-  const [{ fehler, meldung }, ausfuehren, laeuft] =
-    useActionState<Formularstand>(aktion, { fehler: {} });
-  return (
-    <form action={ausfuehren} className="space-y-4">
-      <Meldung text={meldung ?? fehler.auftrag} />
-      <button
-        type="submit"
-        disabled={laeuft}
-        className={`knopf ${haupt ? "knopf-haupt" : "knopf-neben"}`}
-      >
-        {laeuft ? "Einen Moment …" : text}
-      </button>
-    </form>
-  );
-}
-
 export function ErledigtKnopf({ einsatzId }: { einsatzId: number }) {
-  return <Aktionsknopf aktion={() => erledige(einsatzId)} text="Auftrag erledigt" haupt />;
+  return <Aktionsknopf aktion={() => erledige(einsatzId)} text="Auftrag erledigt" stil="knopf knopf-haupt" />;
 }
 
 export function WiederOeffnenKnopf({ auftragNr }: { auftragNr: number }) {

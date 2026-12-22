@@ -23,6 +23,12 @@ export const dezimalzahl = (meldung: string) =>
     .regex(/^-?\d{1,7}([.,]\d{1,2})?$/, meldung)
     .transform((text) => Number(text.replace(",", ".")));
 
+/** Betrag in Euro, umgerechnet in ganze Cent. */
+export const eurobetrag = (meldung: string) =>
+  dezimalzahl(meldung)
+    .pipe(z.number().nonnegative(meldung))
+    .transform((euro) => Math.round(euro * 100));
+
 /** Je Feld die erste Meldung. */
 export function sammleFehler(...ergebnisse: { error?: z.ZodError }[]) {
   const fehler: Feldfehler = {};

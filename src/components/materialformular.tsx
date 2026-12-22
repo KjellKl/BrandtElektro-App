@@ -1,7 +1,7 @@
 "use client";
 
 import { speichereMaterial } from "@/app/material/aktionen";
-import { formatZahl } from "@/lib/format";
+import { alsZahleneingabe } from "@/lib/format";
 import { Formularfuss, Meldung, Textfeld, useFormular } from "./felder";
 
 export function Materialformular({
@@ -26,10 +26,6 @@ export function Materialformular({
         : null,
     ),
   );
-  // Ohne Tausenderpunkt, sonst ließe sich der Wert nicht unverändert speichern.
-  const alsEingabe = (zahl?: number) =>
-    zahl === undefined ? undefined : formatZahl(zahl).replaceAll(".", "");
-
   return (
     <form {...formular} className="max-w-3xl space-y-6">
       <Meldung text={meldung} />
@@ -55,14 +51,14 @@ export function Materialformular({
             label="Einkaufspreis je Einheit in €"
             inputMode="decimal"
             placeholder="z. B. 12,50"
-            defaultValue={alsEingabe(vorgaben && vorgaben.einkaufspreis / 100)}
+            defaultValue={vorgaben && alsZahleneingabe(vorgaben.einkaufspreis / 100)}
             pflicht
             fehler={fehler}
           />
           <Textfeld
             feld="lagerbestand"
             label="Lagerbestand"
-            defaultValue={alsEingabe(vorgaben?.lagerbestand)}
+            defaultValue={vorgaben && alsZahleneingabe(vorgaben.lagerbestand)}
             pflicht
             fehler={fehler}
           />

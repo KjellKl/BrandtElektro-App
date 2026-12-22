@@ -55,3 +55,10 @@ export const formatMoment = (zeitpunkt: Date) =>
     timeStyle: "short",
     timeZone: "Europe/Berlin",
   });
+
+export const formatAngebotNr = (nr: number) =>
+  `AN-${String(nr).padStart(4, "0")}`;
+
+/** Zahl für ein Eingabefeld: ohne Tausenderpunkt, sonst ließe sie sich nicht wieder speichern. */
+export const alsZahleneingabe = (zahl: number) =>
+  formatZahl(zahl).replaceAll(".", "");

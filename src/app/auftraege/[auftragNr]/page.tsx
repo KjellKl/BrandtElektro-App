@@ -2,15 +2,18 @@ import { CalendarPlus, CircleCheck, Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Angebotsbereich } from "@/components/angebotsbereich";
 import { Angabe, Faelligkeit, StatusBadge } from "@/components/anzeige";
 import { Einsatzliste } from "@/components/einsatzliste";
 import { WiederOeffnenKnopf } from "@/components/erfassung";
+import { istAngebotOffen, pruefeFreigabe } from "@/lib/angebotsregel";
 import { findeAuftrag } from "@/lib/auftraege";
 import { db } from "@/lib/db";
 import { istPlanbar, ladeEinsaetze, nachTeams } from "@/lib/einsaetze";
 import { ladeVerbrauch } from "@/lib/erfassung";
 import {
   formatAuftragNr,
+  formatEuro,
   formatKundenNr,
   formatMoment,
   formatTag,
@@ -43,7 +46,8 @@ export default async function AuftragSeite({
   );
   const planbar =
     darf(person.rolle, "planen") &&
-    (auftrag.status === "offen" || auftrag.status === "eingeplant");
+    istAngebotOffen(auftrag.status) &&
+    pruefeFreigabe(auftrag) === "frei";
 
   return (
     <>
@@ -92,7 +96,7 @@ export default async function AuftragSeite({
           <p className="max-w-prose text-lg wrap-anywhere whitespace-pre-line">
             {auftrag.beschreibung}
           </p>
-          <dl className="mt-8 grid gap-5 border-t border-linie pt-6 sm:grid-cols-3">
+          <dl className="mt-8 grid gap-5 border-t border-linie pt-6 sm:grid-cols-2 xl:grid-cols-4">
             <Angabe name="Eingegangen am">
               {formatTag(auftrag.eingegangenAm)}
             </Angabe>
@@ -104,6 +108,13 @@ export default async function AuftragSeite({
                 formatZeitpunkt(auftrag.termin)
               ) : (
                 <span className="text-tinte-leise">noch keiner</span>
+              )}
+            </Angabe>
+            <Angabe name="Geschätzte Kosten">
+              {auftrag.geschaetzteKosten === null ? (
+                <span className="text-tinte-leise">noch offen</span>
+              ) : (
+                formatEuro(auftrag.geschaetzteKosten)
               )}
             </Angabe>
           </dl>
@@ -132,6 +143,8 @@ export default async function AuftragSeite({
           </p>
         </section>
       </div>
+
+      <Angebotsbereich auftrag={auftrag} rolle={person.rolle} />
 
       {einsaetze.length > 0 && (
         <section className="mt-10">

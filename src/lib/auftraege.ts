@@ -1,6 +1,8 @@
+import { istAngebotOffen } from "./angebotsregel";
 import type { AuftragEingabe } from "./auftrag-eingabe";
 import type { Auftragsart, Status } from "./auswahl";
 import type { Datenbank } from "./db";
+import { Regelverstoss } from "./eingabe";
 import { formatAuftragNr, formatKundenNr } from "./format";
 import { passtZurSuche } from "./suche";
 
@@ -19,22 +21,49 @@ export function legeAuftragAn(db: Datenbank, { auftrag, kunde }: AuftragEingabe)
   });
 }
 
-/** Ändert nur die Angaben aus dem Formular. Status, Termin und Protokoll bleiben, wie sie sind. */
+/**
+ * Ändert nur die Angaben aus dem Formular. Status, Termin und Protokoll bleiben, wie sie sind.
+ * Ändern sich Kunde, Auftragsart oder Beschreibung, passt ein unterschriebenes Angebot nicht mehr dazu.
+ */
 export function aendereAuftrag(
   db: Datenbank,
   auftragNr: number,
   { auftrag, kunde }: AuftragEingabe,
 ) {
-  return db.auftrag.update({
-    where: { auftragNr },
-    data: { ...auftrag, kunde: kundeVerknuepfen(kunde) },
+  return db.$transaction(async (tx) => {
+    const vorher = await tx.auftrag.findUniqueOrThrow({ where: { auftragNr } });
+    if (
+      auftrag.geschaetzteKosten === null &&
+      vorher.geschaetzteKosten !== null &&
+      vorher.status !== "offen"
+    ) {
+      throw new Regelverstoss(
+        "geschaetzteKosten",
+        "Der Auftrag ist schon eingeplant und braucht deshalb eine Schätzung.",
+      );
+    }
+    const nachher = await tx.auftrag.update({
+      where: { auftragNr },
+      data: { ...auftrag, kunde: kundeVerknuepfen(kunde) },
+    });
+    const inhaltNeu =
+      nachher.kundenNr !== vorher.kundenNr ||
+      nachher.auftragsart !== vorher.auftragsart ||
+      nachher.beschreibung !== vorher.beschreibung;
+    if (inhaltNeu && istAngebotOffen(vorher.status)) {
+      await tx.angebot.updateMany({
+        where: { auftragNr },
+        data: { unterschriebenKunde: false, unterschriebenInhaber: false },
+      });
+    }
+    return nachher;
   });
 }
 
 export function findeAuftrag(db: Datenbank, auftragNr: number) {
   return db.auftrag.findUnique({
     where: { auftragNr },
-    include: { kunde: true },
+    include: { kunde: true, angebot: true },
   });
 }
 

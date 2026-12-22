@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import type { Qualifikation, Rolle } from "./auswahl";
+import { istGesperrt } from "./angebotsregel";
 import type { Datenbank } from "./db";
 import { KeinRecht, Regelverstoss } from "./eingabe";
 import { heute, tagAlsText } from "./format";
@@ -16,6 +17,10 @@ export type Person = {
   qualifikation: Qualifikation | null;
 };
 
+/** BR4, bewusst ohne Betrag, weil Monteure die Meldung sehen. */
+export const GESPERRT =
+  "Die Arbeit ist noch nicht freigegeben, auf dem Angebot fehlen Unterschriften. Frag im Büro nach, bevor du anfängst oder weitermachst.";
+
 /** Den eigenen Einsatz erfasst jeder selbst, Inhaber und Planung auch die der anderen. */
 const darfErfassen = (person: Person, einsatz: { mitarbeiterNr: number }) =>
   einsatz.mitarbeiterNr === person.mitarbeiterNr || darf(person.rolle, "planen");
@@ -29,7 +34,7 @@ export const darfErledigen = (person: Person) =>
 async function holeEinsatz(tx: Transaktion, einsatzId: number, person: Person) {
   const einsatz = await tx.einsatz.findUniqueOrThrow({
     where: { einsatzId },
-    include: { auftrag: true },
+    include: { auftrag: { include: { angebot: true } } },
   });
   if (!darfErfassen(person, einsatz)) throw new KeinRecht();
   if (einsatz.auftrag.status !== "eingeplant") {
@@ -37,6 +42,9 @@ async function holeEinsatz(tx: Transaktion, einsatzId: number, person: Person) {
       "auftrag",
       `Der Auftrag ist schon ${einsatz.auftrag.status}, es lässt sich nichts mehr ändern.`,
     );
+  }
+  if (istGesperrt(einsatz.auftrag)) {
+    throw new Regelverstoss("auftrag", GESPERRT);
   }
   return einsatz;
 }
@@ -201,8 +209,14 @@ export async function ladeErfassung(
     },
   });
   if (!einsatz || !darfErfassen(person, einsatz)) return null;
+  // Getrennt geladen, damit die Beträge nicht mit auf die Seite gelangen.
+  const kosten = await db.auftrag.findUniqueOrThrow({
+    where: { auftragNr: einsatz.auftrag.auftragNr },
+    select: { geschaetzteKosten: true, angebot: true },
+  });
   return {
     ...einsatz,
+    gesperrt: istGesperrt(kosten),
     verbrauch: await ladeVerbrauch(db, einsatz.auftrag.auftragNr),
   };
 }

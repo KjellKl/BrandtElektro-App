@@ -26,3 +26,9 @@
 | 2026-12-22 | **Der Lagerbestand darf unter null fallen** und wird dann rot angezeigt. | Verbautes Material muss auf die Rechnung, auch wenn die Bestandszahl nicht stimmt. |
 | 2026-12-22 | **Preise liegen in ganzen Cent in der Datenbank.** Mengen haben höchstens zwei Nachkommastellen. | So entstehen beim Rechnen keine Rundungsfehler. |
 | 2026-12-22 | **Monteure sehen weder Preise noch Bestände.** Material pflegen Inhaber, Planung und Büro. | Rollen und Rechte in der SPEC.md. |
+| 2026-12-22 | **F-004: Zusätzliches Feld `geschaetzte_kosten` am Auftrag**, das nicht in der SPEC.md steht. Die SPEC.md bleibt auf Wunsch unverändert. | BR4 braucht einen Betrag, bevor es ein Angebot gibt. |
+| 2026-12-22 | **Ohne Schätzung oder Angebot lässt sich kein Auftrag einplanen.** Für BR4 zählt der höhere der beiden Beträge, auch bei Notdiensten. | Sonst ließe sich die Regel durch Weglassen umgehen. Eine Ausnahme nennt die SPEC.md nicht. |
+| 2026-12-22 | **Steigen die Kosten nach dem Einplanen auf 1.500 €**, bleiben die Einsätze im Plan. Stunden und Material sind gesperrt, bis beide unterschrieben haben. | BR4 verlangt die Unterschriften vor Arbeitsbeginn. |
+| 2026-12-22 | **Unterschriften verfallen**, wenn sich Betrag, Kunde, Auftragsart oder Beschreibung ändern. Zurücknehmen geht nur, solange nichts erfasst ist. | Die Unterschrift gilt für das, was auf dem Papier stand. |
+| 2026-12-22 | **Der Kunde unterschreibt auf Papier, das Büro hakt es ab.** Für den Inhaber unterschreibt nur die Rolle Inhaber. | Rollen und Rechte in der SPEC.md. |
+| 2026-12-22 | **Der Ausdruck enthält weder Steuerhinweis noch Firmenanschrift.** | Beides fehlt in der SPEC.md und muss vor dem echten Einsatz ergänzt werden. |

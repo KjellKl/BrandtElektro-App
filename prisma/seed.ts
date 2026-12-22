@@ -71,12 +71,14 @@ async function legeKundenAn() {
             auftragsart: "Reparatur",
             beschreibung:
               "Sicherung vom großen Backofen fliegt morgens regelmäßig raus.",
+            geschaetzteKosten: 18000,
             eingegangenAm: tagVor(9),
             faelligAm: tagVor(2),
           },
           {
             auftragsart: "Installation",
             beschreibung: "Drei neue Steckdosen im Verkaufsraum setzen.",
+            geschaetzteKosten: 42000,
             eingegangenAm: tagVor(3),
             faelligAm: tagVor(-14),
           },
@@ -94,7 +96,8 @@ async function legeKundenAn() {
         create: {
           auftragsart: "Installation",
           beschreibung: "Wallbox in der Garage anschließen, Zuleitung prüfen.",
-          eingegangenAm: tagVor(1),
+          geschaetzteKosten: 240000,
+            eingegangenAm: tagVor(1),
         },
       },
     },
@@ -111,12 +114,14 @@ async function legeKundenAn() {
           {
             auftragsart: "Notdienst",
             beschreibung: "Treppenhaus ohne Licht, Mieter meldet Brandgeruch.",
+            geschaetzteKosten: 35000,
             eingegangenAm: tagVor(0),
             faelligAm: tagVor(0),
           },
           {
             auftragsart: "Wartung",
             beschreibung: "Klingelanlage in Haus B durchmessen.",
+            geschaetzteKosten: 24000,
             eingegangenAm: tagVor(6),
             faelligAm: tagVor(-8),
           },

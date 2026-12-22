@@ -25,7 +25,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const person = await angemeldet();
   return (
     <html lang="de" className={`${bricolage.variable} ${plex.variable}`}>
-      <body className="min-h-dvh md:grid md:grid-cols-[14rem_1fr]">
+      <body className="min-h-dvh md:grid md:grid-cols-[14rem_1fr] print:block print:bg-white">
         <Navigation
           person={
             person && {
@@ -37,7 +37,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             }
           }
         />
-        <main className="mx-auto w-full max-w-6xl min-w-0 px-4 py-8 sm:px-8 md:py-12">
+        <main className="mx-auto w-full max-w-6xl min-w-0 px-4 py-8 sm:px-8 md:py-12 print:max-w-none print:p-0">
           {children}
         </main>
       </body>

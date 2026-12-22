@@ -7,6 +7,7 @@ const RECHTE = {
   material: ["Inhaber", "Planung", "Buero"],
   planen: ["Inhaber", "Planung"],
   mitarbeiter: ["Inhaber"],
+  unterschreiben: ["Inhaber"],
 } satisfies Record<string, Rolle[]>;
 
 export type Recht = keyof typeof RECHTE;

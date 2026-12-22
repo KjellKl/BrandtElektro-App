@@ -2,7 +2,10 @@ import type { findeAuftrag } from "@/lib/auftraege";
 import { formatAuftragNr } from "@/lib/format";
 import { Faelligkeit } from "./anzeige";
 
-type Auftrag = NonNullable<Awaited<ReturnType<typeof findeAuftrag>>>;
+type Auftrag = Omit<
+  NonNullable<Awaited<ReturnType<typeof findeAuftrag>>>,
+  "angebot"
+>;
 
 /** Kurzfassung des Auftrags beim Planen. */
 export function Auftragskarte({ auftrag }: { auftrag: Auftrag }) {

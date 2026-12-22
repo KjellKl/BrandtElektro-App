@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { dezimalzahl, pflichttext } from "./eingabe";
+import { dezimalzahl, eurobetrag, pflichttext } from "./eingabe";
 
 const PREIS = "Bitte einen Preis angeben, z. B. 12,50.";
 const BESTAND = "Bitte eine Zahl mit höchstens zwei Nachkommastellen angeben.";
@@ -8,9 +8,7 @@ const MENGE = "Bitte eine Menge angeben, z. B. 3 oder 2,5.";
 export const materialdaten = z.object({
   bezeichnung: pflichttext("Bitte die Bezeichnung angeben.", 200),
   einheit: pflichttext("Bitte die Einheit angeben, z. B. Stück oder m.", 20),
-  einkaufspreis: dezimalzahl(PREIS)
-    .pipe(z.number().nonnegative(PREIS))
-    .transform((euro) => Math.round(euro * 100)),
+  einkaufspreis: eurobetrag(PREIS),
   lagerbestand: dezimalzahl(BESTAND),
 });
 
