@@ -12,6 +12,8 @@ const RECHTE = {
   abrechnen: ["Inhaber", "Buero"],
   zuschlagErlassen: ["Inhaber"],
   rabatt: ["Inhaber"],
+  // Sehen, entnehmen und zurückgeben darf Werkzeug jeder.
+  werkzeugPflegen: ["Inhaber", "Planung"],
 } satisfies Record<string, Rolle[]>;
 
 export type Recht = keyof typeof RECHTE;

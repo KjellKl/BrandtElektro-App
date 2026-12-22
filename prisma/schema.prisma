@@ -42,6 +42,11 @@ enum Rolle {
   Monteur
 }
 
+enum Standort {
+  Werkstatt
+  Bus
+}
+
 model Kunde {
   kundenNr   Int               @id @default(autoincrement()) @map("kunden_nr")
   name       String
@@ -107,8 +112,22 @@ model Mitarbeiter {
   rolle             Rolle
   einsaetze         Einsatz[]
   materialverbrauch Materialverbrauch[]
+  werkzeug          Werkzeug[]
 
   @@map("mitarbeiter")
+}
+
+// R6: Ein Werkzeug ist bei höchstens einem Mitarbeiter. Ohne Mitarbeiter liegt es in der Werkstatt.
+model Werkzeug {
+  werkzeugNr    Int          @id @default(autoincrement()) @map("werkzeug_nr")
+  bezeichnung   String
+  standort      Standort     @default(Werkstatt)
+  entnommenAm   DateTime?    @map("entnommen_am")
+  mitarbeiterNr Int?         @map("mitarbeiter_nr")
+  mitarbeiter   Mitarbeiter? @relation(fields: [mitarbeiterNr], references: [mitarbeiterNr], onDelete: Restrict)
+
+  @@index([mitarbeiterNr])
+  @@map("werkzeug")
 }
 
 // R2: Ein Einsatz ist eine Person bei einem Auftrag zu einer Zeit.

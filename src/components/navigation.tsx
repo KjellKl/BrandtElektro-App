@@ -8,6 +8,7 @@ import {
   Package,
   ReceiptText,
   Users,
+  Wrench,
   Zap,
 } from "lucide-react";
 import Link from "next/link";
@@ -28,6 +29,7 @@ const PUNKTE = [
   { href: "/rechnungen", name: "Rechnungen", Icon: ReceiptText, sichtbar: (p: Person) => p.auftraege },
   { href: "/kunden", name: "Kunden", Icon: Users, sichtbar: (p: Person) => p.auftraege },
   { href: "/material", name: "Material", Icon: Package, sichtbar: (p: Person) => p.material },
+  { href: "/werkzeug", name: "Werkzeug", Icon: Wrench, sichtbar: () => true },
   { href: "/mitarbeiter", name: "Mitarbeiter", Icon: HardHat, sichtbar: (p: Person) => p.mitarbeiter },
 ];
 

@@ -25,6 +25,9 @@ export type Qualifikation = (typeof QUALIFIKATIONEN)[number];
 export const ROLLEN = ["Inhaber", "Planung", "Buero", "Monteur"] as const;
 export type Rolle = (typeof ROLLEN)[number];
 
+export const STANDORTE = ["Werkstatt", "Bus"] as const;
+export type Standort = (typeof STANDORTE)[number];
+
 /** Anzeigename, weil „Büro“ in der Datenbank ohne Umlaut steht. */
 export const rollenname = (rolle: Rolle) =>
   rolle === "Buero" ? "Büro" : rolle;

@@ -41,6 +41,9 @@ export function leseNummer(wert: string | undefined): number | null {
 export const formatMaterialNr = (nr: number) =>
   `M-${String(nr).padStart(4, "0")}`;
 
+export const formatWerkzeugNr = (nr: number) =>
+  `W-${String(nr).padStart(4, "0")}`;
+
 /** Menge oder Stunden mit höchstens zwei Nachkommastellen, z. B. „2,5“. */
 export const formatZahl = (zahl: number) =>
   zahl.toLocaleString("de-DE", { maximumFractionDigits: 2 });

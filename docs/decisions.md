@@ -71,3 +71,7 @@
 | 2026-12-22 | **Jeder gemeldete Defekt wird sofort ein eigener offener Reparaturauftrag.** Die Kosten schätzt danach das Büro. | Monteure sehen keine Preise, und jede Reparatur lässt sich einzeln planen und abrechnen. |
 | 2026-12-22 | **Das Prüfprotokoll gibt es als Druckansicht, sobald die Prüfung erledigt ist**, ohne Preise. | Der Kunde soll sehen, was gemacht wurde, und nur den fertigen Stand bekommen. |
 | 2026-12-22 | **Zusätzliches Feld am Auftrag, das nicht in der SPEC.md steht:** `aus_pruefung_nr`. | So bleibt sichtbar, bei welcher Prüfung ein Defekt aufgefallen ist. |
+| 2026-12-22 | **F-012: Entnehmen, übernehmen und zurückgeben trägt jeder für sich selbst ein.** Planung und Inhaber legen Werkzeug an und tragen auch für andere ein. | Jeder sieht sofort, wer was hat, ohne nachzufragen. |
+| 2026-12-22 | **Kollegen geben Werkzeug direkt weiter**, ohne Umweg über die Werkstatt und ohne Zustimmung in der App. | So läuft es auf der Baustelle. Das Datum beginnt beim Übernehmen neu. |
+| 2026-12-22 | **Tippen zwei gleichzeitig, bekommt es der Erste.** Der Zweite sieht, wer es jetzt hat. | Ein Werkzeug ist bei höchstens einer Person (R6). |
+| 2026-12-22 | **Kein Verlauf, Löschen ist endgültig.** | Die SPEC.md sieht nur vor, wo das Werkzeug gerade ist und seit wann. |

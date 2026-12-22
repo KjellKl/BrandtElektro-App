@@ -13,6 +13,7 @@ const tagVor = (tage: number) => {
 async function main() {
   await legeMitarbeiterAn();
   await legeMaterialAn();
+  await legeWerkzeugAn();
   await legeKundenAn();
 }
 
@@ -50,6 +51,33 @@ async function legeMaterialAn() {
     ],
   });
   console.log("Beispiel-Material angelegt.");
+}
+
+async function legeWerkzeugAn() {
+  if ((await db.werkzeug.count()) > 0) {
+    console.log("Es ist schon Werkzeug vorhanden, keins angelegt.");
+    return;
+  }
+  const monteur = await db.mitarbeiter.findFirst({ where: { rolle: "Monteur" } });
+  await db.werkzeug.createMany({
+    data: [
+      { bezeichnung: "Bohrhammer 1" },
+      { bezeichnung: "Bohrhammer 2" },
+      { bezeichnung: "Installationstester" },
+      { bezeichnung: "Stehleiter, 8 Stufen" },
+      ...(monteur
+        ? [
+            {
+              bezeichnung: "Mauernutfräse",
+              standort: "Bus" as const,
+              entnommenAm: tagVor(4),
+              mitarbeiterNr: monteur.mitarbeiterNr,
+            },
+          ]
+        : []),
+    ],
+  });
+  console.log("Beispiel-Werkzeug angelegt.");
 }
 
 async function legeKundenAn() {
