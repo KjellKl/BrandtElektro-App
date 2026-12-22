@@ -7,42 +7,67 @@ import { RechnungsstatusBadge } from "@/components/zahlungsbereich";
 import { db } from "@/lib/db";
 import { formatEuro, formatRechnungsNr, formatTag } from "@/lib/format";
 import {
-  istFaellig,
   naechsterSchritt,
   RECHNUNGSSTATUS,
   rechnungsstatusname,
 } from "@/lib/mahnregel";
+import { darf } from "@/lib/rechte";
+import { heutigerTag } from "@/lib/rechnungstage";
 import { verlangeAnmeldung } from "@/lib/sitzung";
-import { heutigerTag, type Rechnungszeile, sucheRechnungen } from "@/lib/zahlungen";
+import { faelligeVertraege } from "@/lib/vertraege";
+import { type Rechnungszeile, sucheRechnungen } from "@/lib/zahlungen";
 
 export const metadata: Metadata = { title: "Rechnungen" };
 
 const FILTER = ["unbezahlt", ...RECHNUNGSSTATUS] as const;
 const filtername = (filter: (typeof FILTER)[number]) =>
   filter === "unbezahlt" ? filter : rechnungsstatusname(filter);
-const ziel = (rechnung: Rechnungszeile) => `/auftraege/${rechnung.auftragNr}/rechnung`;
+const ziel = (rechnung: Rechnungszeile) => `/rechnungen/${rechnung.rechnungsNr}`;
 
 export default async function RechnungenSeite({
   searchParams,
 }: PageProps<"/rechnungen">) {
-  await verlangeAnmeldung("auftraege");
+  const person = await verlangeAnmeldung("auftraege");
   const parameter = await searchParams;
   const suche = typeof parameter.suche === "string" ? parameter.suche : "";
   const status = FILTER.find((filter) => filtername(filter) === parameter.status);
   const heute = heutigerTag();
-  const [unbezahlt, rechnungen] = await Promise.all([
+  const [unbezahlt, rechnungen, vertraege] = await Promise.all([
     sucheRechnungen(db, { status: "unbezahlt" }),
     sucheRechnungen(db, { suche, status }),
+    faelligeVertraege(db),
   ]);
-  const zuTun = unbezahlt.filter((rechnung) => istFaellig(rechnung, heute)).reverse();
+  const zuTun = [
+    ...vertraege.map((vertrag) => ({
+      key: `V${vertrag.vertragNr}`,
+      // Die Vorschau sehen nur Büro und Inhaber, die Planung landet beim Vertrag.
+      ziel: `/vertraege/${vertrag.vertragNr}${darf(person.rolle, "abrechnen") ? "/rechnung" : ""}`,
+      kunde: vertrag.kunde.name,
+      schritt: "Wartungspauschale abrechnen, fällig",
+      seit: vertrag.seit,
+      betrag: vertrag.jahrespauschale,
+    })),
+    ...unbezahlt.flatMap((rechnung) => {
+      const naechster = naechsterSchritt(rechnung);
+      if (!naechster || naechster.faelligAb > heute) return [];
+      return {
+        key: `R${rechnung.rechnungsNr}`,
+        ziel: ziel(rechnung),
+        kunde: rechnung.kundenname,
+        schritt: `${rechnungsstatusname(naechster.schritt)} fällig`,
+        seit: naechster.faelligAb,
+        betrag: rechnung.betrag,
+      };
+    }),
+  ].sort((a, b) => a.seit.getTime() - b.seit.getTime());
   const gefiltert = Boolean(suche.trim() || status);
 
-  if (rechnungen.length === 0 && !gefiltert) {
+  if (rechnungen.length === 0 && zuTun.length === 0 && !gefiltert) {
     return (
       <>
         <h1 className="titel mb-8">Rechnungen</h1>
         <Hinweis Icon={ReceiptText} titel="Noch keine Rechnungen">
-          <p>Rechnungen entstehen aus erledigten Aufträgen.</p>
+          <p>Rechnungen entstehen aus erledigten Aufträgen und Wartungsverträgen.</p>
           <Link href="/auftraege?status=erledigt" className="textlink">
             Erledigte Aufträge anzeigen
           </Link>
@@ -67,41 +92,39 @@ export default async function RechnungenSeite({
         <section className="mb-10">
           <h2 className="mb-4 text-2xl font-semibold">Zu tun</h2>
           <ul className="karte divide-y divide-linie">
-            {zuTun.map((rechnung) => {
-              const naechster = naechsterSchritt(rechnung)!;
-              return (
-                <li
-                  key={rechnung.rechnungsNr}
-                  className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-4 transition-colors hover:bg-stein/60"
-                >
-                  <div className="min-w-0 wrap-anywhere">
-                    <Link
-                      href={ziel(rechnung)}
-                      className="font-medium after:absolute after:inset-0"
-                    >
-                      {rechnung.kundenname}
-                    </Link>
-                    <p className="text-sm font-medium text-fehler tabular-nums">
-                      {rechnungsstatusname(naechster.schritt)} fällig seit{" "}
-                      {formatTag(naechster.faelligAb)}
-                    </p>
-                  </div>
-                  <p className="tabular-nums">{formatEuro(rechnung.betrag)}</p>
-                </li>
-              );
-            })}
+            {zuTun.map((punkt) => (
+              <li
+                key={punkt.key}
+                className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-4 transition-colors hover:bg-stein/60"
+              >
+                <div className="min-w-0 wrap-anywhere">
+                  <Link
+                    href={punkt.ziel}
+                    className="font-medium after:absolute after:inset-0"
+                  >
+                    {punkt.kunde}
+                  </Link>
+                  <p className="text-sm font-medium text-fehler tabular-nums">
+                    {punkt.schritt} seit {formatTag(punkt.seit)}
+                  </p>
+                </div>
+                <p className="tabular-nums">{formatEuro(punkt.betrag)}</p>
+              </li>
+            ))}
           </ul>
         </section>
       )}
 
-      <Filterleiste
-        suchlabel="Rechnungen durchsuchen"
-        platzhalter="Kunde, Rechnungs- oder Auftragsnummer"
-        werte={{ suche, status: status ? filtername(status) : "" }}
-        auswahlen={[
-          { name: "status", label: "Status", alle: "Jeder Status", werte: FILTER.map(filtername) },
-        ]}
-      />
+      {(gefiltert || rechnungen.length > 0) && (
+        <Filterleiste
+          suchlabel="Rechnungen durchsuchen"
+          platzhalter="Kunde oder Nummer"
+          werte={{ suche, status: status ? filtername(status) : "" }}
+          auswahlen={[
+            { name: "status", label: "Status", alle: "Jeder Status", werte: FILTER.map(filtername) },
+          ]}
+        />
+      )}
       {rechnungen.length > 0 ? (
         <div className="karte overflow-hidden">
           <table className="w-full tabular-nums">
@@ -153,14 +176,14 @@ export default async function RechnungenSeite({
             </tbody>
           </table>
         </div>
-      ) : (
+      ) : gefiltert ? (
         <Hinweis Icon={SearchX} titel="Keine Rechnung passt dazu">
           <p>Probier ein anderes Wort oder nimm den Filter heraus.</p>
           <Link href="/rechnungen" className="textlink">
             Alle Rechnungen anzeigen
           </Link>
         </Hinweis>
-      )}
+      ) : null}
     </>
   );
 }

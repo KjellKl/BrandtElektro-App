@@ -43,13 +43,14 @@ enum Rolle {
 }
 
 model Kunde {
-  kundenNr   Int       @id @default(autoincrement()) @map("kunden_nr")
+  kundenNr   Int               @id @default(autoincrement()) @map("kunden_nr")
   name       String
   adresse    String
   kundentyp  Kundentyp
-  stammkunde Boolean   @default(false)
-  kundeSeit  DateTime  @map("kunde_seit")
+  stammkunde Boolean           @default(false)
+  kundeSeit  DateTime          @map("kunde_seit")
   auftraege  Auftrag[]
+  vertraege  Wartungsvertrag[]
 
   @@map("kunde")
 }
@@ -170,7 +171,28 @@ model Stundensatz {
   @@map("stundensatz")
 }
 
-// R5: höchstens eine Rechnung je Auftrag.
+// R7: nur für Firmenkunden, das prüft die App beim Speichern.
+model Wartungsvertrag {
+  vertragNr       Int       @id @default(autoincrement()) @map("vertrag_nr")
+  jahrespauschale Int // in Cent
+  beginn          DateTime
+  ende            DateTime?
+  // Erster Tag des ersten Vertragsjahrs, das die App abrechnet. Frühere sind schon bezahlt.
+  abrechnungAb    DateTime  @map("abrechnung_ab")
+
+  letztePruefungNotlicht    DateTime? @map("letzte_pruefung_notlicht")
+  letztePruefungStromkasten DateTime? @map("letzte_pruefung_stromkasten")
+
+  kundenNr   Int        @map("kunden_nr")
+  kunde      Kunde      @relation(fields: [kundenNr], references: [kundenNr], onDelete: Restrict)
+  rechnungen Rechnung[]
+
+  @@index([kundenNr])
+  @@map("wartungsvertrag")
+}
+
+// Eine Rechnung gehört entweder zu einem Auftrag (R5, höchstens eine je Auftrag)
+// oder zu einem Vertragsjahr eines Wartungsvertrags (R9, höchstens eine je Jahr).
 // Name, Adresse und Positionen sind Kopien, damit sich eine erstellte Rechnung nie mehr ändert.
 model Rechnung {
   rechnungsNr    Int      @id @default(autoincrement()) @map("rechnungs_nr")
@@ -190,9 +212,14 @@ model Rechnung {
 
   positionen Rechnungsposition[]
 
-  auftragNr Int     @unique @map("auftrag_nr")
-  auftrag   Auftrag @relation(fields: [auftragNr], references: [auftragNr], onDelete: Restrict)
+  auftragNr Int?     @unique @map("auftrag_nr")
+  auftrag   Auftrag? @relation(fields: [auftragNr], references: [auftragNr], onDelete: Restrict)
 
+  vertragNr    Int?             @map("vertrag_nr")
+  vertrag      Wartungsvertrag? @relation(fields: [vertragNr], references: [vertragNr], onDelete: Restrict)
+  vertragsjahr DateTime? // erster Tag des abgerechneten Vertragsjahrs
+
+  @@unique([vertragNr, vertragsjahr])
   @@map("rechnung")
 }
 
@@ -210,6 +237,7 @@ enum Positionsart {
   Anfahrt
   Material
   Rabatt
+  Pauschale
 }
 
 model Rechnungsposition {

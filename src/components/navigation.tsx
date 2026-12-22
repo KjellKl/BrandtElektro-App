@@ -53,7 +53,8 @@ export function Navigation({ person }: { person: Person | null }) {
                 const aktiv =
                   pfad === href ||
                   pfad.startsWith(`${href}/`) ||
-                  (href === "/plan" && pfad.startsWith("/einsatz/"));
+                  (href === "/plan" && pfad.startsWith("/einsatz/")) ||
+                  (href === "/kunden" && pfad.startsWith("/vertraege/"));
                 return (
                   <Link
                     key={href}

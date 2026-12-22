@@ -16,11 +16,11 @@ Grundlage ist `SPEC.md`. Jedes Feature ist ein Ablauf, den eine Person in der Ap
 | F-006 | Notdienst abrechnen und Zuschlag im Einzelfall erlassen | 2 | fertig | BR3 (W1); Einsatz, Rechnung |
 | F-007 | Materialrabatt für Firmenkunden prüfen und gewähren | 2 | fertig | BR2; Kunde, Materialverbrauch, Rechnung |
 | F-008 | Offene Rechnungen verfolgen, mahnen und als bezahlt markieren | 2 | fertig | BR5; Rechnung |
-| F-009 | Wartungsvertrag abschließen und Jahrespauschale abrechnen | 3 | offen | Wartungsvertrag, Kunde, Rechnung (R7, R9) |
+| F-009 | Wartungsvertrag abschließen und Jahrespauschale abrechnen | 3 | fertig | Wartungsvertrag, Kunde, Rechnung (R7, R9) |
 | F-010 | An fällige Prüfung erinnert werden und Prüftermin anlegen | 3 | offen | Wartungsvertrag, Auftrag (R8) |
 | F-011 | Prüfung protokollieren und Defekt als Reparaturauftrag anlegen | 3 | offen | Wartungsvertrag, Auftrag (R8) |
 | F-012 | Werkzeug entnehmen, finden und zurückgeben | 3 | offen | Werkzeug, Mitarbeiter (R6) |
 
 ## Vor dem jeweiligen Feature zu klären
 
-- **F-009:** Abrechnung einmal pro Jahr ist noch mit Markus zu bestätigen.
+- **F-009:** Gebaut mit einer Rechnung pro Vertragsjahr, wie in der SPEC.md angenommen. Markus muss das noch bestätigen.

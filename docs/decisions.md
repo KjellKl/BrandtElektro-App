@@ -56,3 +56,8 @@
 | 2026-12-22 | **Keine Stufe wird übersprungen**, zwischen zwei Schritten liegen mindestens 14 Tage. | Der Kunde soll auch nach einer späten Mahnung Zeit zum Zahlen haben. |
 | 2026-12-22 | **Auf der Mahnung stehen 7 Tage Zahlungsfrist**, keine Gebühren und keine Zinsen. | Die SPEC.md nennt dazu nichts. |
 | 2026-12-22 | **Zusätzliche Datumsfelder an der Rechnung** für jeden Mahnschritt und die Zahlung, die nicht in der SPEC.md stehen. Der Status folgt aus ihnen. Teilzahlungen gibt es nicht. | Für die Fristen und zum Zurücknehmen muss die App wissen, wann was passiert ist. |
+| 2026-12-22 | **F-009: Die Jahrespauschale wird zu Beginn jedes Vertragsjahrs fällig**, eine Rechnung pro Jahr. Das Büro erstellt sie nach einer Vorschau. | Annahme aus der SPEC.md, von Markus noch nicht bestätigt. |
+| 2026-12-22 | **Eine Rechnung gehört zu einem Auftrag oder zu einem Vertragsjahr.** Alle fertigen Rechnungen und Mahnungen liegen jetzt unter `/rechnungen/…`. | So laufen Zahlung und Mahnung für beide gleich. |
+| 2026-12-22 | **Zusätzliche Felder, die nicht in der SPEC.md stehen:** Enddatum und `abrechnung_ab` am Vertrag, `vertragsjahr` an der Rechnung. | Verträge können enden, und schon auf Papier abgerechnete Jahre dürfen nicht doppelt berechnet werden. |
+| 2026-12-22 | **Ein begonnenes Vertragsjahr wird voll berechnet.** Verträge lassen sich beenden, aber nicht löschen. | Die SPEC.md nennt keine anteilige Berechnung, und die Rechnungen brauchen ihren Vertrag. |
+| 2026-12-22 | **Der Beginn steht nach der ersten Rechnung fest**, und ein Kunde mit Vertrag bleibt Firmenkunde. | Sonst passen Rechnungen und Vertragsjahre nicht mehr zusammen, und R7 wäre verletzt. |

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Angabe, Hinweis } from "@/components/anzeige";
 import { Auftragstabelle } from "@/components/auftragstabelle";
+import { Vertragsbereich } from "@/components/vertragsbereich";
 import { db } from "@/lib/db";
 import { formatKundenNr, formatTag, leseNummer } from "@/lib/format";
 import { findeKunde } from "@/lib/kunden";
@@ -19,7 +20,7 @@ export async function generateMetadata({
 export default async function KundeSeite({
   params,
 }: PageProps<"/kunden/[kundenNr]">) {
-  await verlangeAnmeldung("auftraege");
+  const person = await verlangeAnmeldung("auftraege");
   const nummer = leseNummer((await params).kundenNr);
   const kunde = nummer && (await findeKunde(db, nummer));
   if (!kunde) notFound();
@@ -54,6 +55,7 @@ export default async function KundeSeite({
         </Angabe>
         <Angabe name="Kunde seit">{formatTag(kunde.kundeSeit)}</Angabe>
       </dl>
+      <Vertragsbereich kunde={kunde} rolle={person.rolle} />
       {kunde.auftraege.length > 0 ? (
         <>
           <h2 className="mb-4 text-2xl font-semibold">Aufträge</h2>

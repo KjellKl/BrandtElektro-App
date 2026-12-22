@@ -1,10 +1,8 @@
-import { ChevronLeft, CircleAlert } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { DruckenKnopf } from "@/components/angebot";
+import { notFound, redirect } from "next/navigation";
 import { Hinweis } from "@/components/anzeige";
-import { Druckblatt } from "@/components/druckblatt";
 import { Rabattbereich } from "@/components/rabattbereich";
 import {
   Positionstabelle,
@@ -12,20 +10,16 @@ import {
   Zuschlagsbereich,
 } from "@/components/rechnung";
 import { RechnungErstellenKnopf } from "@/components/rechnungsknopf";
-import { Zahlungsbereich } from "@/components/zahlungsbereich";
+import { Zurueck } from "@/components/zurueck";
 import { findeAuftrag } from "@/lib/auftraege";
 import { db } from "@/lib/db";
 import {
   formatAuftragNr,
   formatEuro,
-  formatKundenNr,
-  formatRechnungsNr,
-  formatTag,
   leseNummer,
 } from "@/lib/format";
 import { nachAnfahrten } from "@/lib/notdienst";
 import {
-  findeRechnung,
   ladeLeistung,
   ladeStundensaetze,
 } from "@/lib/rechnungen";
@@ -33,10 +27,10 @@ import { berechneRechnung } from "@/lib/rechnungsregel";
 import { darf } from "@/lib/rechte";
 import { verlangeAnmeldung } from "@/lib/sitzung";
 
-export const metadata: Metadata = { title: "Rechnung" };
+export const metadata: Metadata = { title: "Rechnung prüfen" };
 
-/** Vorschau, solange nicht abgerechnet ist, danach die fertige Rechnung zum Drucken. */
-export default async function RechnungSeite({
+/** Vorschau, solange nicht abgerechnet ist. Danach geht es zur fertigen Rechnung. */
+export default async function VorschauSeite({
   params,
 }: PageProps<"/auftraege/[auftragNr]/rechnung">) {
   const person = await verlangeAnmeldung("auftraege");
@@ -44,46 +38,8 @@ export default async function RechnungSeite({
   const auftrag = nummer && (await findeAuftrag(db, nummer));
   if (!auftrag) notFound();
   const { auftragNr } = auftrag;
-  const rechnung = await findeRechnung(db, auftragNr);
-
-  const zurueck = (
-    <Link
-      href={`/auftraege/${auftragNr}`}
-      className="inline-flex min-h-11 items-center gap-1 font-medium text-kupfer-dunkel hover:underline"
-    >
-      <ChevronLeft aria-hidden className="size-5" />
-      Zum Auftrag
-    </Link>
-  );
-
-  if (rechnung) {
-    return (
-      <>
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 print:hidden">
-          {zurueck}
-          <DruckenKnopf />
-        </div>
-        <Zahlungsbereich rechnung={rechnung} rolle={person.rolle} />
-        <Druckblatt
-          empfaenger={{ name: rechnung.kundenname, adresse: rechnung.kundenadresse }}
-          angaben={[
-            ["Datum", formatTag(rechnung.rechnungsdatum)],
-            ["Kundennummer", formatKundenNr(auftrag.kundenNr)],
-            ["Auftrag", formatAuftragNr(auftragNr)],
-          ]}
-          titel={`Rechnung ${formatRechnungsNr(rechnung.rechnungsNr)}`}
-          auftrag={auftrag}
-        >
-          <div className="mt-10">
-            <Positionstabelle {...rechnung} />
-          </div>
-          <p className="mt-10 tabular-nums">
-            Bitte zahlen Sie den Betrag bis zum {formatTag(rechnung.faelligAm)}.
-          </p>
-        </Druckblatt>
-      </>
-    );
-  }
+  if (auftrag.rechnung) redirect(`/rechnungen/${auftrag.rechnung.rechnungsNr}`);
+  const zurueck = <Zurueck href={`/auftraege/${auftragNr}`} text="Zum Auftrag" />;
 
   if (!darf(person.rolle, "abrechnen") || auftrag.status !== "erledigt") {
     return (

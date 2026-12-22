@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import type { Formularstand } from "@/lib/eingabe";
 import { entscheideRabatt, erstelleRechnung, setzeErlass } from "@/lib/rechnungen";
@@ -14,9 +15,8 @@ export async function rechneAb(
     erstelleRechnung(db, auftragNr, gesehenerBetrag),
   );
   if (!ergebnis.ok) return ergebnis.stand;
-  // Dieselbe Seite zeigt danach die fertige Rechnung statt der Vorschau.
   revalidatePath("/", "layout");
-  return { fehler: {}, erfolg: "Rechnung erstellt" };
+  redirect(`/rechnungen/${ergebnis.wert.rechnungsNr}`);
 }
 
 export async function erlasseZuschlag(

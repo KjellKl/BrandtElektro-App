@@ -65,3 +65,6 @@ export const alsZahleneingabe = (zahl: number) =>
 
 export const formatRechnungsNr = (nr: number) =>
   `R-${String(nr).padStart(4, "0")}`;
+
+export const formatVertragNr = (nr: number) =>
+  `V-${String(nr).padStart(4, "0")}`;

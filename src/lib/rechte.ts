@@ -8,7 +8,7 @@ const RECHTE = {
   planen: ["Inhaber", "Planung"],
   mitarbeiter: ["Inhaber"],
   unterschreiben: ["Inhaber"],
-  // Ansehen darf Rechnungen, wer Aufträge sieht.
+  // Rechnungen und Wartungsverträge. Ansehen darf sie, wer Aufträge sieht.
   abrechnen: ["Inhaber", "Buero"],
   zuschlagErlassen: ["Inhaber"],
   rabatt: ["Inhaber"],

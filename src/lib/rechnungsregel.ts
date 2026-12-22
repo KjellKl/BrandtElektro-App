@@ -15,7 +15,7 @@ const RABATT = 20; // BR2, Prozent vom Materialpreis mit Aufschlag
 export type Stundensaetze = Partial<Record<Qualifikation, number>>;
 
 export type Position = {
-  art: "Arbeit" | "Anfahrt" | "Material" | "Rabatt";
+  art: "Arbeit" | "Anfahrt" | "Material" | "Rabatt" | "Pauschale";
   bezeichnung: string;
   menge: number;
   einheit: string;

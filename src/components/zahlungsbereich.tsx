@@ -9,7 +9,8 @@ import {
   rechnungsstatusname,
 } from "@/lib/mahnregel";
 import { darf } from "@/lib/rechte";
-import { heutigerTag, type Rechnungszeile } from "@/lib/zahlungen";
+import { heutigerTag } from "@/lib/rechnungstage";
+import type { Rechnungszeile } from "@/lib/zahlungen";
 import { SchrittKnopf, Zahlungsformular, ZuruecknehmenKnopf } from "./zahlung";
 
 const FARBEN: Record<Rechnungsstatus, string> = {
@@ -38,7 +39,7 @@ export function Zahlungsbereich({
   rechnung: Rechnungszeile;
   rolle: Rolle;
 }) {
-  const { auftragNr, bezahltAm, rechnungsNr, status } = rechnung;
+  const { bezahltAm, rechnungsNr, status } = rechnung;
   const heute = heutigerTag();
   const erlaubt = darf(rolle, "abrechnen");
   const naechster = naechsterSchritt(rechnung);
@@ -86,7 +87,7 @@ export function Zahlungsbereich({
               <SchrittKnopf rechnungsNr={rechnungsNr} schritt="Anwalt" />
             ) : (
               <Link
-                href={`/auftraege/${auftragNr}/mahnung?stufe=${naechster.schritt === "Mahnung1" ? 1 : 2}`}
+                href={`/rechnungen/${rechnungsNr}/mahnung?stufe=${naechster.schritt === "Mahnung1" ? 1 : 2}`}
                 className="knopf knopf-haupt"
               >
                 <Printer aria-hidden className="size-5" />

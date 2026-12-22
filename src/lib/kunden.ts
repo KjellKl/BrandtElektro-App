@@ -1,4 +1,5 @@
 import type { Datenbank } from "./db";
+import { Regelverstoss } from "./eingabe";
 import { formatKundenNr } from "./format";
 import type { KundeEingabe } from "./kunde-eingabe";
 import { passtZurSuche } from "./suche";
@@ -23,6 +24,7 @@ export function findeKunde(db: Datenbank, kundenNr: number) {
   return db.kunde.findUnique({
     where: { kundenNr },
     include: {
+      vertraege: { orderBy: { vertragNr: "desc" } },
       auftraege: {
         include: { kunde: true },
         orderBy: [{ eingegangenAm: "desc" }, { auftragNr: "desc" }],
@@ -48,5 +50,16 @@ export function aendereKunde(
   kundenNr: number,
   eingabe: KundeEingabe,
 ) {
-  return db.kunde.update({ where: { kundenNr }, data: eingabe });
+  return db.$transaction(async (tx) => {
+    if (
+      eingabe.kundentyp !== "Firma" &&
+      (await tx.wartungsvertrag.count({ where: { kundenNr } })) > 0
+    ) {
+      throw new Regelverstoss(
+        "kundentyp",
+        "Der Kunde hat einen Wartungsvertrag. Den gibt es nur für Firmenkunden.",
+      );
+    }
+    return tx.kunde.update({ where: { kundenNr }, data: eingabe });
+  });
 }

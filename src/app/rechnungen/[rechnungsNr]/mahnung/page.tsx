@@ -1,25 +1,24 @@
-import { ChevronLeft, CircleAlert, CircleCheck } from "lucide-react";
+import { CircleAlert, CircleCheck } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DruckenKnopf } from "@/components/angebot";
 import { Hinweis } from "@/components/anzeige";
 import { Druckblatt } from "@/components/druckblatt";
 import { SchrittKnopf } from "@/components/zahlung";
+import { Zurueck } from "@/components/zurueck";
 import { db } from "@/lib/db";
 import {
-  formatAuftragNr,
   formatEuro,
   formatRechnungsNr,
   formatTag,
   leseNummer,
 } from "@/lib/format";
 import { istFaellig, MAHNFRIST, naechsterSchritt } from "@/lib/mahnregel";
-import { findeRechnung } from "@/lib/rechnungen";
+import { findeRechnung, herkunft } from "@/lib/rechnungen";
 import { darf } from "@/lib/rechte";
+import { heutigerTag } from "@/lib/rechnungstage";
 import { verlangeAnmeldung } from "@/lib/sitzung";
 import { plusTage } from "@/lib/woche";
-import { heutigerTag } from "@/lib/zahlungen";
 
 export const metadata: Metadata = { title: "Mahnung" };
 
@@ -27,10 +26,10 @@ export const metadata: Metadata = { title: "Mahnung" };
 export default async function MahnungSeite({
   params,
   searchParams,
-}: PageProps<"/auftraege/[auftragNr]/mahnung">) {
+}: PageProps<"/rechnungen/[rechnungsNr]/mahnung">) {
   const person = await verlangeAnmeldung("auftraege");
-  const nummer = leseNummer((await params).auftragNr);
-  const rechnung = nummer && (await findeRechnung(db, nummer));
+  const nummer = leseNummer((await params).rechnungsNr);
+  const rechnung = nummer && (await findeRechnung(db, { rechnungsNr: nummer }));
   if (!rechnung) notFound();
 
   const zweite = (await searchParams).stufe === "2";
@@ -41,14 +40,9 @@ export default async function MahnungSeite({
     naechsterSchritt(rechnung)?.schritt === schritt && istFaellig(rechnung, heute);
 
   const zurueck = (
-    <Link
-      href={`/auftraege/${rechnung.auftragNr}/rechnung`}
-      className="inline-flex min-h-11 items-center gap-1 font-medium text-kupfer-dunkel hover:underline"
-    >
-      <ChevronLeft aria-hidden className="size-5" />
-      Zur Rechnung
-    </Link>
+    <Zurueck href={`/rechnungen/${rechnung.rechnungsNr}`} text="Zur Rechnung" />
   );
+  const { art, nummer: vorgang } = herkunft(rechnung);
   if (!verschicktAm && !faellig) {
     return (
       <Hinweis Icon={CircleAlert} titel="Keine Mahnung fällig">
@@ -94,7 +88,7 @@ export default async function MahnungSeite({
         angaben={[
           ["Datum", formatTag(datum)],
           ["Rechnung", formatRechnungsNr(rechnung.rechnungsNr)],
-          ["Auftrag", formatAuftragNr(rechnung.auftragNr)],
+          [art, vorgang],
         ]}
         titel={zweite ? "2. Mahnung" : "1. Mahnung"}
       >

@@ -3,14 +3,14 @@ import type { Prisma } from "@/generated/prisma/client";
 import { QUALIFIKATIONEN } from "./auswahl";
 import type { Datenbank } from "./db";
 import { eurobetrag, Regelverstoss } from "./eingabe";
-import { heute } from "./format";
+import { formatAuftragNr, formatVertragNr } from "./format";
 import { nachAnfahrten } from "./notdienst";
 import {
   berechneRabatt,
   berechneRechnung,
   type Stundensaetze,
-  ZAHLUNGSZIEL_TAGE,
 } from "./rechnungsregel";
+import { rechnungstage } from "./rechnungstage";
 
 const SATZ = "Bitte einen Betrag angeben, z. B. 58 oder 58,50.";
 const satz = eurobetrag(SATZ).pipe(z.number().positive(SATZ));
@@ -108,14 +108,10 @@ export function erstelleRechnung(
         "Der Betrag hat sich inzwischen geändert. Lade die Seite neu und prüf die Rechnung noch einmal.",
       );
     }
-    const rechnungsdatum = new Date(heute(jetzt));
-    const faelligAm = new Date(rechnungsdatum);
-    faelligAm.setUTCDate(faelligAm.getUTCDate() + ZAHLUNGSZIEL_TAGE);
     const rechnung = await tx.rechnung.create({
       data: {
         auftragNr,
-        rechnungsdatum,
-        faelligAm,
+        ...rechnungstage(jetzt),
         betrag,
         kundenname: auftrag.kunde.name,
         kundenadresse: auftrag.kunde.adresse,
@@ -184,9 +180,35 @@ export function entscheideRabatt(
   });
 }
 
-export function findeRechnung(db: Datenbank, auftragNr: number) {
+/** Wozu die Rechnung gehört: ein Auftrag (R5) oder ein Wartungsvertrag (R9), nie beides. */
+export function herkunft({
+  auftragNr,
+  vertragNr,
+}: {
+  auftragNr: number | null;
+  vertragNr: number | null;
+}) {
+  if (auftragNr) {
+    return {
+      art: "Auftrag",
+      nummer: formatAuftragNr(auftragNr),
+      ziel: `/auftraege/${auftragNr}`,
+    } as const;
+  }
+  if (!vertragNr) throw new Error("Rechnung ohne Auftrag und Vertrag");
+  return {
+    art: "Vertrag",
+    nummer: formatVertragNr(vertragNr),
+    ziel: `/vertraege/${vertragNr}`,
+  } as const;
+}
+
+export function findeRechnung(
+  db: Datenbank,
+  schluessel: { rechnungsNr: number } | { auftragNr: number },
+) {
   return db.rechnung.findUnique({
-    where: { auftragNr },
+    where: schluessel,
     include: { positionen: { orderBy: { positionId: "asc" } } },
   });
 }

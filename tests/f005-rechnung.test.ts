@@ -177,7 +177,7 @@ describe("Abrechnen", () => {
     await erledige();
     await rechneAb();
     expect(await status()).toBe("abgerechnet");
-    const rechnung = await findeRechnung(db, auftrag);
+    const rechnung = await findeRechnung(db, { auftragNr: auftrag });
     // 23:30 UTC ist in Deutschland schon der nächste Tag.
     expect(rechnung).toMatchObject({
       betrag: BETRAG,
@@ -248,7 +248,7 @@ describe("Abrechnen", () => {
   it("bleibt unverändert, wenn sich später Sätze, Preise oder Kundendaten ändern", async () => {
     await erledige();
     await rechneAb();
-    const vorher = await findeRechnung(db, auftrag);
+    const vorher = await findeRechnung(db, { auftragNr: auftrag });
     await speichereStundensaetze(db, { Lehrling: 1, Geselle: 1, Meister: 1 });
     await db.material.update({
       where: { materialNr: kabel },
@@ -262,7 +262,7 @@ describe("Abrechnen", () => {
       stammkunde: true,
       kundeSeit: DATUM,
     });
-    expect(await findeRechnung(db, auftrag)).toEqual(vorher);
+    expect(await findeRechnung(db, { auftragNr: auftrag })).toEqual(vorher);
   });
 
   it("sperrt den Auftrag danach", async () => {

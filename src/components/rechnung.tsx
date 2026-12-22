@@ -149,7 +149,6 @@ export function Rechnungsbereich({
   rolle: Rolle;
 }) {
   if (!rechnung && status !== "erledigt") return null;
-  const ziel = `/auftraege/${auftragNr}/rechnung`;
   return (
     <section className="mt-10">
       <h2 className="mb-4 text-2xl font-semibold">Rechnung</h2>
@@ -179,7 +178,10 @@ export function Rechnungsbereich({
                 </Angabe>
               )}
             </dl>
-            <Link href={ziel} className="knopf knopf-neben">
+            <Link
+              href={`/rechnungen/${rechnung.rechnungsNr}`}
+              className="knopf knopf-neben"
+            >
               <ReceiptText aria-hidden className="size-5" />
               Rechnung öffnen
             </Link>
@@ -190,7 +192,10 @@ export function Rechnungsbereich({
               Die Arbeit ist erledigt. Prüf die Beträge in der Vorschau, bevor
               die Rechnung entsteht.
             </p>
-            <Link href={ziel} className="knopf knopf-haupt">
+            <Link
+              href={`/auftraege/${auftragNr}/rechnung`}
+              className="knopf knopf-haupt"
+            >
               <ReceiptText aria-hidden className="size-5" />
               Rechnung vorbereiten
             </Link>

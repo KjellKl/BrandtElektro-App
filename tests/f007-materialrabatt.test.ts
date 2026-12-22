@@ -160,7 +160,7 @@ describe("Entscheidung des Inhabers", () => {
   it("gewährt: steht mit Rabattzeile auf der Rechnung", async () => {
     await entscheideRabatt(db, auftrag, true);
     await erstelleRechnung(db, auftrag, MIT);
-    const rechnung = await findeRechnung(db, auftrag);
+    const rechnung = await findeRechnung(db, { auftragNr: auftrag });
     expect(rechnung).toMatchObject({ betrag: MIT, rabattGewaehrt: true });
     expect(rechnung?.positionen.at(-1)).toMatchObject({ art: "Rabatt", betrag: -156_000 });
   });

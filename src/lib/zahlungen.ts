@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import type { Datenbank } from "./db";
 import { Regelverstoss, tag } from "./eingabe";
-import { formatAuftragNr, formatRechnungsNr, formatTag, heute } from "./format";
+import { formatRechnungsNr, formatTag } from "./format";
 import {
   bisherigeSchritte,
   feldVon,
@@ -13,13 +13,13 @@ import {
   statusAus,
   type Zahlungsstand,
 } from "./mahnregel";
+import { herkunft } from "./rechnungen";
+import { heutigerTag } from "./rechnungstage";
 import { passtZurSuche } from "./suche";
 
 export const zahlungsdaten = z.object({
   bezahltAm: tag("Bitte das Datum angeben, an dem das Geld da war."),
 });
-
-export const heutigerTag = (jetzt = new Date()) => new Date(heute(jetzt));
 
 /** Alle Rechnungen, die neuesten zuerst. */
 export async function sucheRechnungen(
@@ -34,7 +34,7 @@ export async function sucheRechnungen(
   return rechnungen.filter((rechnung) =>
     passtZurSuche(suche.trim(), [
       formatRechnungsNr(rechnung.rechnungsNr),
-      formatAuftragNr(rechnung.auftragNr),
+      herkunft(rechnung).nummer,
       rechnung.kundenname,
     ]),
   );
