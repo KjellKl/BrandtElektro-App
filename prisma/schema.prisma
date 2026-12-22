@@ -95,12 +95,14 @@ model Mitarbeiter {
 
 // R2: Ein Einsatz ist eine Person bei einem Auftrag zu einer Zeit.
 model Einsatz {
-  einsatzId Int       @id @default(autoincrement()) @map("einsatz_id")
-  datum     DateTime
-  beginn    String // Uhrzeit als HH:MM
+  einsatzId        Int       @id @default(autoincrement()) @map("einsatz_id")
+  datum            DateTime
+  beginn           String // Uhrzeit als HH:MM
   // Erst die geplante Dauer, nach dem Erfassen die tatsächliche. erfasst_am unterscheidet beides.
-  stunden   Float
-  erfasstAm DateTime? @map("erfasst_am")
+  stunden          Float
+  erfasstAm        DateTime? @map("erfasst_am")
+  // BR3: Nur der Inhaber erlässt. Ob Notdienst war, ergibt sich aus Tag, Beginn und Stunden.
+  zuschlagErlassen Boolean   @default(false) @map("zuschlag_erlassen")
 
   auftragNr     Int         @map("auftrag_nr")
   auftrag       Auftrag     @relation(fields: [auftragNr], references: [auftragNr], onDelete: Restrict)
@@ -184,6 +186,7 @@ model Rechnung {
 
 enum Positionsart {
   Arbeit
+  Anfahrt
   Material
 }
 
@@ -193,7 +196,7 @@ model Rechnungsposition {
   bezeichnung String
   menge       Float
   einheit     String
-  einzelpreis Int? // Stundensatz in Cent, beim Material leer
+  einzelpreis Int? // Stundensatz oder Pauschale in Cent, beim Material leer
   betrag      Int // in Cent
 
   rechnungsNr Int      @map("rechnungs_nr")

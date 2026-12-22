@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import type { Formularstand } from "@/lib/eingabe";
-import { erstelleRechnung } from "@/lib/rechnungen";
+import { erstelleRechnung, setzeErlass } from "@/lib/rechnungen";
 import { speichere } from "@/lib/speichern";
 
 export async function rechneAb(
@@ -17,4 +17,16 @@ export async function rechneAb(
   // Dieselbe Seite zeigt danach die fertige Rechnung statt der Vorschau.
   revalidatePath("/", "layout");
   return { fehler: {}, erfolg: "Rechnung erstellt" };
+}
+
+export async function erlasseZuschlag(
+  einsatzId: number,
+  erlassen: boolean,
+): Promise<Formularstand> {
+  const ergebnis = await speichere("zuschlagErlassen", () =>
+    setzeErlass(db, einsatzId, erlassen),
+  );
+  if (!ergebnis.ok) return ergebnis.stand;
+  revalidatePath("/", "layout");
+  return { fehler: {}, erfolg: "Gespeichert" };
 }

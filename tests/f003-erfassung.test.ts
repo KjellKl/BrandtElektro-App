@@ -95,7 +95,7 @@ const zeit = (team: Person[], beginn = "08:00", stunden = "4", datum = TAG) =>
 const einsatzVon = async ({ mitarbeiterNr }: Person) =>
   (await db.einsatz.findFirstOrThrow({ where: { mitarbeiterNr } })).einsatzId;
 const erfasse = async (person: Person, stunden = 4, wer = person) =>
-  erfasseStunden(db, await einsatzVon(person), wer, stunden, DANACH);
+  erfasseStunden(db, await einsatzVon(person), wer, { beginn: "08:00", stunden }, DANACH);
 const verbaue = async (menge: number, person = geselle) =>
   erfasseMaterial(db, await einsatzVon(geselle), person, {
     materialNr: kabel,
@@ -130,7 +130,7 @@ describe("Stunden erfassen", () => {
         db,
         await einsatzVon(geselle),
         geselle,
-        4,
+        { beginn: "08:00", stunden: 4 },
         new Date("2026-03-01T12:00:00Z"),
       ),
     ).rejects.toThrow(/Zukunft/);

@@ -5,7 +5,11 @@ import { notFound } from "next/navigation";
 import { DruckenKnopf } from "@/components/angebot";
 import { Hinweis } from "@/components/anzeige";
 import { Druckblatt } from "@/components/druckblatt";
-import { Positionstabelle, Pruefhinweise } from "@/components/rechnung";
+import {
+  Positionstabelle,
+  Pruefhinweise,
+  Zuschlagsbereich,
+} from "@/components/rechnung";
 import { RechnungErstellenKnopf } from "@/components/rechnungsknopf";
 import { findeAuftrag } from "@/lib/auftraege";
 import { db } from "@/lib/db";
@@ -17,16 +21,13 @@ import {
   formatTag,
   leseNummer,
 } from "@/lib/format";
+import { nachAnfahrten } from "@/lib/notdienst";
 import {
   findeRechnung,
   ladeLeistung,
   ladeStundensaetze,
 } from "@/lib/rechnungen";
-import {
-  berechneRechnung,
-  istNotdienstzeit,
-  istRabattfall,
-} from "@/lib/rechnungsregel";
+import { berechneRechnung, istRabattfall } from "@/lib/rechnungsregel";
 import { darf } from "@/lib/rechte";
 import { verlangeAnmeldung } from "@/lib/sitzung";
 
@@ -122,11 +123,6 @@ export default async function RechnungSeite({
       `Die Rechnung liegt ${formatEuro(betrag - angebot.betrag)} über dem Angebot. Sprich das vorher mit dem Kunden ab.`,
     );
   }
-  if (leistung.einsaetze.some(istNotdienstzeit)) {
-    hinweise.push(
-      "Ein Einsatz lag am Wochenende oder zwischen 18 und 7 Uhr. Den Notdienstzuschlag rechnet die App noch nicht mit.",
-    );
-  }
   if (istRabattfall(kunde.kundentyp, leistung.materialverbrauch)) {
     hinweise.push(
       "Firmenkunde mit Material über 5.000 €. Den Materialrabatt berücksichtigt die App noch nicht.",
@@ -150,10 +146,17 @@ export default async function RechnungSeite({
               {formatEuro(angebot.betrag)}
             </p>
           )}
-          <p className="mt-4 text-sm text-tinte-leise">
-            Der Aufschlag von 30 % auf das Material ist enthalten.
-          </p>
+          {leistung.materialverbrauch.length > 0 && (
+            <p className="mt-4 text-sm text-tinte-leise">
+              Der Aufschlag von 30 % auf das Material ist enthalten.
+            </p>
+          )}
         </section>
+        <Zuschlagsbereich
+          anfahrten={nachAnfahrten(leistung.einsaetze)}
+          stammkunde={kunde.stammkunde}
+          rolle={person.rolle}
+        />
         <p className="max-w-prose text-tinte-leise">
           Eine erstellte Rechnung lässt sich nicht mehr ändern. Stimmt etwas
           nicht, öffnen Inhaber oder Planung den Auftrag vorher wieder. Falsch

@@ -35,7 +35,7 @@ export async function speichereStunden(
   const geprueft = stundendaten.safeParse(Object.fromEntries(formular));
   if (!geprueft.success) return { fehler: sammleFehler(geprueft) };
   return erfasse("Stunden gespeichert", (person) =>
-    erfasseStunden(db, einsatzId, person, geprueft.data.stunden),
+    erfasseStunden(db, einsatzId, person, geprueft.data),
   );
 }
 

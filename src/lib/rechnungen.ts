@@ -4,6 +4,7 @@ import { QUALIFIKATIONEN } from "./auswahl";
 import type { Datenbank } from "./db";
 import { eurobetrag, Regelverstoss } from "./eingabe";
 import { heute } from "./format";
+import { nachAnfahrten } from "./notdienst";
 import {
   berechneRechnung,
   type Stundensaetze,
@@ -53,7 +54,7 @@ export function ladeLeistung(
     include: {
       kunde: true,
       einsaetze: {
-        include: { mitarbeiter: { select: { qualifikation: true } } },
+        include: { mitarbeiter: { select: { name: true, qualifikation: true } } },
         orderBy: [{ datum: "asc" }, { einsatzId: "asc" }],
       },
       materialverbrauch: {
@@ -119,6 +120,32 @@ export function erstelleRechnung(
       data: { status: "abgerechnet" },
     });
     return rechnung;
+  });
+}
+
+/**
+ * BR3 (W1): Erlässt den Zuschlag für die ganze Anfahrt, zu der dieser Einsatz gehört,
+ * oder nimmt den Erlass zurück.
+ */
+export function setzeErlass(db: Datenbank, einsatzId: number, erlassen: boolean) {
+  return db.$transaction(async (tx) => {
+    const { auftragNr } = await tx.einsatz.findUniqueOrThrow({
+      where: { einsatzId },
+    });
+    const { status, einsaetze } = await ladeLeistung(tx, auftragNr);
+    if (status !== "erledigt") {
+      throw new Regelverstoss(
+        "rechnung",
+        `Der Auftrag ist ${status}. Über den Zuschlag entscheidest du, wenn er erledigt und noch nicht abgerechnet ist.`,
+      );
+    }
+    const anfahrt = nachAnfahrten(einsaetze).find((gruppe) =>
+      gruppe.einsaetze.some((einsatz) => einsatz.einsatzId === einsatzId),
+    );
+    await tx.einsatz.updateMany({
+      where: { einsatzId: { in: anfahrt?.einsaetze.map((e) => e.einsatzId) } },
+      data: { zuschlagErlassen: erlassen },
+    });
   });
 }
 

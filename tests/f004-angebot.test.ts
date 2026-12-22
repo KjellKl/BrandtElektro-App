@@ -76,7 +76,7 @@ const unterschreibe = async (wer: "kunde" | "inhaber", wert = true) =>
   setzeUnterschrift(db, auftrag, wer, wert, (await angebot()).betrag);
 const einsatzId = async () => (await db.einsatz.findFirstOrThrow()).einsatzId;
 const erfasse = async () =>
-  erfasseStunden(db, await einsatzId(), geselle, 2, new Date("2026-03-02T15:00Z"));
+  erfasseStunden(db, await einsatzId(), geselle, { beginn: "08:00", stunden: 2 }, new Date("2026-03-02T15:00Z"));
 
 describe("BR4 Angebot ab 1.500 €", () => {
   const mit = (betrag: number, kunde = false, inhaber = false) => ({

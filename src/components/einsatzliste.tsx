@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { nachTeams } from "@/lib/einsaetze";
 import { formatUhrzeit } from "@/lib/einsatzregeln";
 import { formatTag, formatZahl } from "@/lib/format";
+import { notdienstMinuten } from "@/lib/notdienst";
 import { formatWochentag } from "@/lib/woche";
 
 type Eintrag = ReturnType<typeof nachTeams>[number];
@@ -39,6 +40,9 @@ export function Einsatzliste({
               </Link>
             ) : (
               <p className="font-medium tabular-nums">{zeit}</p>
+            )}
+            {notdienstMinuten(einsatz) > 0 && (
+              <p className="text-sm font-medium text-kupfer-dunkel">Notdienst</p>
             )}
             {mitTeam && <p>{einsatz.team.join(", ")}</p>}
             {einsatz.erfasstAm && (

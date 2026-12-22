@@ -20,7 +20,6 @@ import {
 } from "@/lib/rechnungen";
 import {
   berechneRechnung,
-  istNotdienstzeit,
   istRabattfall,
 } from "@/lib/rechnungsregel";
 import { neueTestdatenbank } from "./testdatenbank";
@@ -35,6 +34,7 @@ const arbeit = (qualifikation: Qualifikation, stunden: number) => ({
   datum: DATUM,
   beginn: "08:00",
   stunden,
+  zuschlagErlassen: false,
   mitarbeiter: { qualifikation },
 });
 const posten = (materialNr: number, menge: number, einkaufspreis: number) => ({
@@ -107,17 +107,7 @@ describe("Rechengrundlage", () => {
   });
 });
 
-describe("Hinweise auf Zuschlag und Rabatt", () => {
-  it.each([
-    ["Montag 07:00 bis 18:00", "2026-03-02", "07:00", 11, false],
-    ["Montag bis 18:15", "2026-03-02", "17:00", 1.25, true],
-    ["Montag ab 06:45", "2026-03-02", "06:45", 1, true],
-    ["Samstag mittags", "2026-03-07", "12:00", 1, true],
-    ["Sonntag mittags", "2026-03-08", "12:00", 1, true],
-  ])("%s", (_name, datum, beginn, stunden, erwartet) => {
-    expect(istNotdienstzeit({ datum: new Date(datum), beginn, stunden })).toBe(erwartet);
-  });
-
+describe("Hinweis auf Rabatt", () => {
   it("meldet Rabatt nur bei Firmen über 5.000 € Einkaufspreis", () => {
     expect(istRabattfall("Firma", [posten(1, 1, 500_000)])).toBe(false);
     expect(istRabattfall("Firma", [posten(1, 1, 500_000), posten(2, 1, 1)])).toBe(true);

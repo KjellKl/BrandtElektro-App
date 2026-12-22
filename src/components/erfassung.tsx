@@ -26,10 +26,12 @@ function Erfolg({ text }: { text?: string }) {
 
 export function Stundenformular({
   einsatzId,
+  beginn,
   stunden,
   erfasst,
 }: {
   einsatzId: number;
+  beginn: string;
   stunden: number;
   erfasst: boolean;
 }) {
@@ -39,14 +41,24 @@ export function Stundenformular({
   return (
     <form {...formular} className="space-y-4">
       <Meldung text={meldung ?? fehler.auftrag} />
-      <Textfeld
-        feld="stunden"
-        label="Gearbeitete Stunden"
-        inputMode="decimal"
-        defaultValue={formatZahl(stunden)}
-        pflicht
-        fehler={fehler}
-      />
+      <div className="grid items-start gap-4 sm:grid-cols-2">
+        <Textfeld
+          feld="beginn"
+          label="Tatsächlicher Beginn"
+          type="time"
+          defaultValue={beginn}
+          pflicht
+          fehler={fehler}
+        />
+        <Textfeld
+          feld="stunden"
+          label="Gearbeitete Stunden"
+          inputMode="decimal"
+          defaultValue={formatZahl(stunden)}
+          pflicht
+          fehler={fehler}
+        />
+      </div>
       <div className="flex flex-wrap items-center gap-4">
         <button
           type="submit"

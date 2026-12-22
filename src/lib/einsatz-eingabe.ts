@@ -11,13 +11,17 @@ const stunden = dezimalzahl(DAUER).pipe(
     .multipleOf(0.25, DAUER),
 );
 
-export const stundendaten = z.object({ stunden });
+const beginn = z
+  .string("Bitte die Uhrzeit angeben.")
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Bitte die Uhrzeit angeben.");
+
+export const stundendaten = z.object({ beginn, stunden });
+
+export type StundenEingabe = z.output<typeof stundendaten>;
 
 export const einsatzdaten = z.object({
   datum: tag("Bitte den Tag angeben."),
-  beginn: z
-    .string("Bitte die Uhrzeit angeben.")
-    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Bitte die Uhrzeit angeben."),
+  beginn,
   stunden,
   team: z
     .array(z.coerce.number().int().positive())

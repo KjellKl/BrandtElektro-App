@@ -5,6 +5,7 @@ import type { Datenbank } from "./db";
 import { KeinRecht, Regelverstoss } from "./eingabe";
 import { heute, tagAlsText } from "./format";
 import { bucheAb } from "./material";
+import type { StundenEingabe } from "./einsatz-eingabe";
 import type { VerbrauchEingabe } from "./material-eingabe";
 import { darf } from "./rechte";
 
@@ -49,11 +50,12 @@ async function holeEinsatz(tx: Transaktion, einsatzId: number, person: Person) {
   return einsatz;
 }
 
+/** Hält Beginn und Dauer so fest, wie sie wirklich waren. Beides zählt für den Zuschlag (BR3). */
 export function erfasseStunden(
   db: Datenbank,
   einsatzId: number,
   person: Person,
-  stunden: number,
+  zeit: StundenEingabe,
   jetzt = new Date(),
 ) {
   return db.$transaction(async (tx) => {
@@ -66,7 +68,7 @@ export function erfasseStunden(
     }
     await tx.einsatz.update({
       where: { einsatzId },
-      data: { stunden, erfasstAm: jetzt },
+      data: { ...zeit, erfasstAm: jetzt },
     });
   });
 }

@@ -89,6 +89,7 @@ export default async function EinsatzSeite({
           ) : (
             <Stundenformular
               einsatzId={einsatzId}
+              beginn={einsatz.beginn}
               stunden={einsatz.stunden}
               erfasst={Boolean(einsatz.erfasstAm)}
             />

@@ -1,26 +1,30 @@
 import type { Kundentyp, Qualifikation } from "./auswahl";
-import { type Zeitangabe, spanne } from "./einsatzregeln";
+import type { Zeitangabe } from "./einsatzregeln";
+import { nachAnfahrten, notdienstMinuten } from "./notdienst";
 
 // Rechengrundlage aus der SPEC.md: Stunden × Stundensatz + Material zum Einkaufspreis mit 30 % Aufschlag.
 // Gerechnet wird in ganzen Cent und Hundertsteln der Menge, damit keine Rundungsfehler entstehen.
 
 const MATERIALFAKTOR = 130; // Prozent vom Einkaufspreis
+const NOTDIENSTFAKTOR = 1.5; // BR3
+const ANFAHRTSPAUSCHALE = 8_000; // BR3, in Cent
 export const ZAHLUNGSZIEL_TAGE = 14; // BR5
 const RABATTGRENZE = 500_000; // BR2, in Cent zum Einkaufspreis
 
 export type Stundensaetze = Partial<Record<Qualifikation, number>>;
 
 export type Position = {
-  art: "Arbeit" | "Material";
+  art: "Arbeit" | "Anfahrt" | "Material";
   bezeichnung: string;
   menge: number;
   einheit: string;
-  /** Stundensatz in Cent. Beim Material leer, der Aufschlag geht den Kunden nichts an. */
+  /** Stundensatz oder Pauschale in Cent. Beim Material leer, der Aufschlag geht den Kunden nichts an. */
   einzelpreis: number | null;
   betrag: number;
 };
 
 type Einsatz = Zeitangabe & {
+  zuschlagErlassen: boolean;
   mitarbeiter: { qualifikation: Qualifikation | null };
 };
 type Verbrauch = {
@@ -33,14 +37,22 @@ export type Leistung = { einsaetze: Einsatz[]; materialverbrauch: Verbrauch[] };
 
 const hundertstel = (zahl: number) => Math.round(zahl * 100);
 
-/** Arbeitszeit je Qualifikation und Material je Artikel. Jede Position ist auf ganze Cent gerundet. */
+/** Arbeitszeit je Qualifikation, Zuschlag nach BR3 und Material je Artikel. Jede Position ist auf ganze Cent gerundet. */
 export function berechneRechnung(leistung: Leistung, saetze: Stundensaetze) {
-  const stunden = new Map<Qualifikation, number>();
-  for (const { mitarbeiter, stunden: dauer } of leistung.einsaetze) {
-    // Eingeplant wird nur, wer eine Qualifikation hat.
-    if (!mitarbeiter.qualifikation) throw new Error("Einsatz ohne Qualifikation");
-    const bisher = stunden.get(mitarbeiter.qualifikation) ?? 0;
-    stunden.set(mitarbeiter.qualifikation, bisher + hundertstel(dauer));
+  const arbeit = new Map<Qualifikation, { menge: number; notdienst: number }>();
+  let anfahrten = 0;
+  for (const anfahrt of nachAnfahrten(leistung.einsaetze)) {
+    const zuschlag = anfahrt.notdienst && !anfahrt.erlassen;
+    if (zuschlag) anfahrten += 1;
+    for (const einsatz of anfahrt.einsaetze) {
+      const { qualifikation } = einsatz.mitarbeiter;
+      // Eingeplant wird nur, wer eine Qualifikation hat.
+      if (!qualifikation) throw new Error("Einsatz ohne Qualifikation");
+      const bisher = arbeit.get(qualifikation) ?? { menge: 0, notdienst: 0 };
+      bisher.menge += hundertstel(einsatz.stunden);
+      if (zuschlag) bisher.notdienst += hundertstel(notdienstMinuten(einsatz) / 60);
+      arbeit.set(qualifikation, bisher);
+    }
   }
   const material = new Map<number, Verbrauch["material"] & { menge: number; einkauf: number }>();
   for (const posten of leistung.materialverbrauch) {
@@ -57,19 +69,39 @@ export function berechneRechnung(leistung: Leistung, saetze: Stundensaetze) {
 
   const fehlendeSaetze: Qualifikation[] = [];
   const positionen: Position[] = [];
-  for (const [qualifikation, menge] of stunden) {
+  for (const [qualifikation, { menge, notdienst }] of arbeit) {
     const satz = saetze[qualifikation];
     if (satz === undefined) {
       fehlendeSaetze.push(qualifikation);
       continue;
     }
+    const zeile = (bezeichnung: string, menge: number, einzelpreis: number) => {
+      if (menge === 0) return;
+      positionen.push({
+        art: "Arbeit",
+        bezeichnung,
+        menge: menge / 100,
+        einheit: "Std.",
+        einzelpreis,
+        betrag: Math.round((menge * einzelpreis) / 100),
+      });
+    };
+    zeile(`Arbeitszeit ${qualifikation}`, menge - notdienst, satz);
+    // Der erhöhte Satz ist auf ganze Cent gerundet, damit sich die Zeile nachrechnen lässt.
+    zeile(
+      `Arbeitszeit ${qualifikation}, Notdienst`,
+      notdienst,
+      Math.round(satz * NOTDIENSTFAKTOR),
+    );
+  }
+  if (anfahrten > 0) {
     positionen.push({
-      art: "Arbeit",
-      bezeichnung: `Arbeitszeit ${qualifikation}`,
-      menge: menge / 100,
-      einheit: "Std.",
-      einzelpreis: satz,
-      betrag: Math.round((menge * satz) / 100),
+      art: "Anfahrt",
+      bezeichnung: "Anfahrtspauschale Notdienst",
+      menge: anfahrten,
+      einheit: "×",
+      einzelpreis: ANFAHRTSPAUSCHALE,
+      betrag: anfahrten * ANFAHRTSPAUSCHALE,
     });
   }
   for (const { bezeichnung, einheit, menge, einkauf } of material.values()) {
@@ -87,17 +119,6 @@ export function berechneRechnung(leistung: Leistung, saetze: Stundensaetze) {
     fehlendeSaetze,
     betrag: positionen.reduce((summe, position) => summe + position.betrag, 0),
   };
-}
-
-/** Ob ein Einsatz am Wochenende oder teilweise zwischen 18 und 7 Uhr lag (Annahme in der SPEC.md). */
-export function istNotdienstzeit(einsatz: Zeitangabe): boolean {
-  const { von, bis } = spanne(einsatz);
-  const mitternacht = einsatz.datum.getTime() / 60_000;
-  return (
-    [0, 6].includes(einsatz.datum.getUTCDay()) ||
-    von < mitternacht + 7 * 60 ||
-    bis > mitternacht + 18 * 60
-  );
 }
 
 /** Ob BR2 greifen würde: Firmenkunde mit Material über 5.000 € zum Einkaufspreis. */
