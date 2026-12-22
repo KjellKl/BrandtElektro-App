@@ -113,8 +113,38 @@ model Mitarbeiter {
   einsaetze         Einsatz[]
   materialverbrauch Materialverbrauch[]
   werkzeug          Werkzeug[]
+  zugang            Zugang?
+  sitzungen         Sitzung[]
 
   @@map("mitarbeiter")
+}
+
+// Anmeldung, steht nicht in der SPEC.md. Eigene Tabelle, damit der Prüfwert des Passworts
+// nie zusammen mit den Mitarbeitern geladen wird.
+model Zugang {
+  mitarbeiterNr Int         @id @map("mitarbeiter_nr")
+  passwortHash  String      @map("passwort_hash")
+  // Vom Inhaber vergeben, gilt nur bis zur ersten Anmeldung.
+  startpasswort Boolean
+  fehlversuche  Int         @default(0)
+  gesperrtBis   DateTime?   @map("gesperrt_bis")
+  mitarbeiter   Mitarbeiter @relation(fields: [mitarbeiterNr], references: [mitarbeiterNr], onDelete: Cascade)
+  sitzungen     Sitzung[]
+
+  @@map("zugang")
+}
+
+model Sitzung {
+  // Prüfwert des Geheimnisses aus dem Cookie, nicht das Geheimnis selbst.
+  kennung       String      @id
+  gueltigBis    DateTime    @map("gueltig_bis")
+  mitarbeiterNr Int         @map("mitarbeiter_nr")
+  mitarbeiter   Mitarbeiter @relation(fields: [mitarbeiterNr], references: [mitarbeiterNr], onDelete: Cascade)
+  // Ohne Zugang keine Sitzung: Wird er entzogen, sind alle Geräte sofort abgemeldet.
+  zugang        Zugang      @relation(fields: [mitarbeiterNr], references: [mitarbeiterNr], onDelete: Cascade)
+
+  @@index([mitarbeiterNr])
+  @@map("sitzung")
 }
 
 // R6: Ein Werkzeug ist bei höchstens einem Mitarbeiter. Ohne Mitarbeiter liegt es in der Werkstatt.

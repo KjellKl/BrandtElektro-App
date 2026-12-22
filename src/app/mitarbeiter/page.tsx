@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Stundensatzformular } from "@/components/stundensatzformular";
 import { rollenname } from "@/lib/auswahl";
 import { db } from "@/lib/db";
-import { ladeMitarbeiter } from "@/lib/mitarbeiter";
+import { ladeMitarbeiter, ladeZugangsstand } from "@/lib/mitarbeiter";
 import { ladeStundensaetze } from "@/lib/rechnungen";
 import { verlangeAnmeldung } from "@/lib/sitzung";
 
@@ -13,6 +13,7 @@ export const metadata: Metadata = { title: "Mitarbeiter" };
 export default async function MitarbeiterSeite() {
   await verlangeAnmeldung("mitarbeiter");
   const personen = await ladeMitarbeiter(db);
+  const zugangsstand = await ladeZugangsstand(db);
 
   return (
     <>
@@ -45,6 +46,13 @@ export default async function MitarbeiterSeite() {
                   >
                     {person.name}
                   </Link>
+                  {zugangsstand(person.mitarbeiterNr) !== "eigenes" && (
+                    <span className="mt-0.5 block text-sm text-tinte-leise">
+                      {zugangsstand(person.mitarbeiterNr) === "keiner"
+                        ? "noch kein Zugang"
+                        : "noch kein eigenes Passwort"}
+                    </span>
+                  )}
                 </td>
                 <td className="px-5 py-4">{rollenname(person.rolle)}</td>
                 <td className="px-5 py-4">

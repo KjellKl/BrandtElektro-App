@@ -15,6 +15,7 @@ export function neueTestdatenbank() {
   const db = verbinde(url);
   return {
     db,
+    url,
     async aufraeumen() {
       await db.$disconnect();
       rmSync(ordner, { recursive: true, force: true });

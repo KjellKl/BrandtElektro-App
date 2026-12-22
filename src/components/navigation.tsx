@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ClipboardList,
   HardHat,
+  KeyRound,
   LogOut,
   Package,
   ReceiptText,
@@ -74,10 +75,21 @@ export function Navigation({ person }: { person: Person | null }) {
             )}
           </nav>
           <div className="flex min-w-0 items-center gap-2 md:mt-auto md:justify-between md:pl-3">
-            <p className="hidden min-w-0 text-sm leading-snug min-[24rem]:block">
+            <Link
+              href="/passwort"
+              title="Passwort ändern"
+              className="hidden min-w-0 rounded-feld text-sm leading-snug hover:underline min-[24rem]:block"
+            >
               <span className="block truncate font-medium">{person.name}</span>
               <span className="text-stein-dunkel">{person.rolle}</span>
-            </p>
+            </Link>
+            <Link
+              href="/passwort"
+              aria-label="Passwort ändern"
+              className="flex size-11 items-center justify-center rounded-feld text-stein transition-colors hover:bg-white/10 min-[24rem]:hidden"
+            >
+              <KeyRound aria-hidden className="size-5" />
+            </Link>
             <form action={abmelden}>
               <button
                 type="submit"

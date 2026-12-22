@@ -1,7 +1,6 @@
 "use client";
 
 import { speichereMitarbeiter } from "@/app/mitarbeiter/aktionen";
-import { richteEin } from "@/app/anmelden/aktionen";
 import {
   QUALIFIKATIONEN,
   type Qualifikation,
@@ -17,7 +16,7 @@ import {
   useFormular,
 } from "./felder";
 
-const QUALIFIKATIONSWAHL = [
+export const QUALIFIKATIONSWAHL = [
   ...QUALIFIKATIONEN,
   { wert: "", name: "Keine, wird nicht eingeplant" },
 ];
@@ -56,27 +55,6 @@ export function Mitarbeiterformular({
         />
       </div>
       <Formularfuss speichert={speichert} text="Mitarbeiter speichern" abbrechen="/mitarbeiter" />
-    </form>
-  );
-}
-
-/** Erster Start: Der Inhaber legt sich selbst an. */
-export function Einrichtung() {
-  const { fehler, meldung, speichert, formular } = useFormular(richteEin);
-  return (
-    <form {...formular} className="space-y-6">
-      <Meldung text={meldung} />
-      <div className="karte space-y-5 p-5 sm:p-8">
-        <Textfeld feld="name" label="Name des Inhabers" pflicht fehler={fehler} />
-        <Auswahlknoepfe
-          feld="qualifikation"
-          label="Qualifikation"
-          werte={QUALIFIKATIONSWAHL}
-          gewaehlt="Meister"
-          fehler={fehler}
-        />
-      </div>
-      <Formularfuss speichert={speichert} text="App einrichten" />
     </form>
   );
 }

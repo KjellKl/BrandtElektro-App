@@ -20,6 +20,7 @@ Grundlage ist `SPEC.md`. Jedes Feature ist ein Ablauf, den eine Person in der Ap
 | F-010 | An fällige Prüfung erinnert werden und Prüftermin anlegen | 3 | fertig | Wartungsvertrag, Auftrag (R8) |
 | F-011 | Prüfung protokollieren und Defekt als Reparaturauftrag anlegen | 3 | fertig | Wartungsvertrag, Auftrag (R8) |
 | F-012 | Werkzeug entnehmen, finden und zurückgeben | 3 | fertig | Werkzeug, Mitarbeiter (R6) |
+| F-013 | Mit eigenem Passwort anmelden, Zugänge vergeben und entziehen | 3 | fertig | Mitarbeiter; Rollen und Rechte, zusätzlich zur SPEC.md |
 
 ## Vor dem jeweiligen Feature zu klären
 

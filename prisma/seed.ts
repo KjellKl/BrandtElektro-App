@@ -1,7 +1,11 @@
 // Beispieldaten zum Ausprobieren. Alle Namen und Adressen sind erfunden.
 import { verbinde } from "../src/lib/db";
+import { hashePasswort } from "../src/lib/passwort";
 
 const db = verbinde();
+
+// Steht im Repo und ist damit bekannt. Nur zum Ausprobieren auf dem eigenen Rechner.
+const BEISPIELPASSWORT = "kabel-dose-lampe";
 
 const tagVor = (tage: number) => {
   const datum = new Date();
@@ -11,6 +15,9 @@ const tagVor = (tage: number) => {
 };
 
 async function main() {
+  if (process.env.OEFFENTLICH === "1") {
+    throw new Error("Beispieldaten gehören nicht auf den Server, ihr Passwort ist öffentlich bekannt.");
+  }
   await legeMitarbeiterAn();
   await legeMaterialAn();
   await legeWerkzeugAn();
@@ -31,7 +38,16 @@ async function legeMitarbeiterAn() {
       { name: "Lara Lehrling", rolle: "Monteur", qualifikation: "Lehrling" },
     ],
   });
-  console.log("Beispiel-Mitarbeiter angelegt.");
+  for (const { mitarbeiterNr } of await db.mitarbeiter.findMany()) {
+    await db.zugang.create({
+      data: {
+        mitarbeiterNr,
+        passwortHash: await hashePasswort(BEISPIELPASSWORT),
+        startpasswort: false,
+      },
+    });
+  }
+  console.log(`Beispiel-Mitarbeiter angelegt. Passwort für alle: ${BEISPIELPASSWORT}`);
 }
 
 async function legeMaterialAn() {

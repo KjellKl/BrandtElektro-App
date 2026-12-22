@@ -13,14 +13,15 @@ npm run dev
 
 Danach läuft die App unter http://localhost:3000. Die Datenbank `dev.db` entsteht beim ersten Start von selbst.
 
-Beim ersten Öffnen legst du den Inhaber an. Wer lieber mit erfundenen Beispieldaten beginnt, führt vorher `npm run seed` aus und wählt dann eine der Personen.
+Beim ersten Öffnen legst du den Inhaber an und wählst sein Passwort. Allen anderen gibt der Inhaber unter „Mitarbeiter“ ein Startpasswort.
 
-**Achtung:** Die Anmeldung kommt ohne Passwort aus und ist kein Schutz. Die App ist deshalb nur auf dem eigenen Rechner erreichbar.
+Wer lieber mit erfundenen Beispieldaten beginnt, führt vorher `npm run seed` aus. Danach meldest du dich zum Beispiel als „Ina Inhaber“, „Paul Planer“, „Bea Büro“ oder „Gero Geselle“ an, das Passwort ist immer `kabel-dose-lampe`.
 
 ## Weitere Befehle
 
 | Befehl | Wirkung |
 |---|---|
 | `npm run seed` | legt erfundene Mitarbeiter, Kunden, Aufträge, Materialien und Werkzeuge an, jeweils nur, wenn noch keine da sind |
+| `npm run zugang -- "Vorname Nachname"` | gibt jemandem ein neues Startpasswort, z. B. wenn der einzige Inhaber seins vergessen hat |
 | `npm test` | führt die Tests aus |
 | `npm run typecheck` und `npm run lint` | prüfen den Code |

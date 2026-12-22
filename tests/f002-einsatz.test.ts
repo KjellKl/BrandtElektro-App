@@ -15,7 +15,6 @@ import { kundendaten } from "@/lib/kunde-eingabe";
 import { aendereKunde } from "@/lib/kunden";
 import {
   aendereMitarbeiter,
-  legeErstenInhaberAn,
   legeMitarbeiterAn,
 } from "@/lib/mitarbeiter";
 import { mitarbeiterdaten } from "@/lib/mitarbeiter-eingabe";
@@ -275,13 +274,6 @@ describe("Mitarbeiter und Kunden", () => {
         rolle: "Monteur",
       }),
     ).rejects.toMatchObject({ feld: "rolle" });
-  });
-
-  it("legt den ersten Inhaber nur an, solange es niemanden gibt", async () => {
-    const eingabe = { name: "Test", qualifikation: null };
-    await expect(legeErstenInhaberAn(db, eingabe)).rejects.toThrow();
-    await db.mitarbeiter.deleteMany();
-    expect((await legeErstenInhaberAn(db, eingabe)).rolle).toBe("Inhaber");
   });
 
   it("ändert Kundendaten", async () => {

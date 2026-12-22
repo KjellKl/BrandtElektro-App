@@ -75,3 +75,8 @@
 | 2026-12-22 | **Kollegen geben Werkzeug direkt weiter**, ohne Umweg über die Werkstatt und ohne Zustimmung in der App. | So läuft es auf der Baustelle. Das Datum beginnt beim Übernehmen neu. |
 | 2026-12-22 | **Tippen zwei gleichzeitig, bekommt es der Erste.** Der Zweite sieht, wer es jetzt hat. | Ein Werkzeug ist bei höchstens einer Person (R6). |
 | 2026-12-22 | **Kein Verlauf, Löschen ist endgültig.** | Die SPEC.md sieht nur vor, wo das Werkzeug gerade ist und seit wann. |
+| 2026-12-22 | **F-013: Anmeldung mit Name und Passwort**, ersetzt die Anmeldung ohne Passwort aus F-002. Der Inhaber vergibt ein Startpasswort, bei der ersten Anmeldung wählt jeder ein eigenes. | Nur so lässt sich die App vom Handy aus nutzen, ohne dass Fremde hineinkommen. E-Mails braucht es dafür nicht. |
+| 2026-12-22 | **Jeden Namen gibt es nur einmal.** | Man meldet sich damit an. |
+| 2026-12-22 | **Nach 5 falschen Passwörtern sind 5 Minuten Pause, eine Anmeldung gilt 30 Tage.** Ein neues Passwort oder ein entzogener Zugang meldet überall ab. | Bremst Ausprobieren, ohne dass sich Monteure täglich anmelden müssen. Ein verlorenes Handy lässt sich sofort aussperren. |
+| 2026-12-22 | **Zusätzliche Tabellen, die nicht in der SPEC.md stehen:** `zugang` und `sitzung`. Passwörter stehen dort nur als Prüfwert. | Getrennt von `mitarbeiter`, damit sie nie mit auf eine Seite gelangen. |
+| 2026-12-22 | **Wer geht, verliert den Zugang, bleibt aber in der Mitarbeiterliste.** | Seine Einsätze und Stunden gehören zu alten Aufträgen und Rechnungen. |
